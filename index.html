@@ -4,7 +4,7 @@
 <title>Sign in to REXVA CBT · Online</title><link rel="icon" type="image/png" href="brand/favicon.png">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="online.css">
 </head><body>
-<header class="topbar no-print"><div class="inner"><a class="brand" href="#/"><img class="logo" src="brand/logo.png" alt=""><span class="brand-copy"><em>REXVA CBT</em><small>Examination workspace</small></span></a><div class="nav-label">WORKSPACE</div><nav id="nav"></nav><div class="who" id="who"></div></div></header>
+<header class="topbar no-print"><div class="inner"><a class="brand" href="#/"><img class="logo" src="brand/logo.png" alt=""><span class="brand-copy"><em>REXVA CBT</em><small>Result workspace</small></span></a><div class="nav-label">WORKSPACE</div><nav id="nav"></nav><div class="who" id="who"></div></div></header>
 <header class="workspacebar no-print" aria-label="Online workspace status"><div class="inner"><strong class="workspace-title" id="workspaceTitle">Online workspace</strong><div class="online-ready" role="status"><i aria-hidden="true"></i><span>Online-ready</span></div></div></header>
 <main id="app"></main>
 <footer class="sitefooter mainfoot no-print"><div class="inner"><span class="fbrand"><img class="logo" src="brand/logo.png" alt="" width="22" height="22">Rexx<em>Hub</em></span><span class="fmeta">Exams Offline, Results Online &middot; &copy; <span id="yr"></span> REXVA CBT &middot; V1.3.0</span></div></footer>
@@ -75,7 +75,7 @@ async function signOut(msg) {
 }
 function nav() {
   const n = document.getElementById("nav"), w = document.getElementById("who"), title = document.getElementById("workspaceTitle");
-  const workspace = !me ? "Online workspace" : me.role === "admin" ? "Super Admin workspace" : me.role === "teacher" ? "Teacher workspace" : "Parent workspace";
+  const workspace = !me ? "Online workspace" : me.role === "admin" ? "Admin workspace" : me.role === "teacher" ? "Teacher workspace" : "Parent workspace";
   if (title) title.textContent = workspace;
   if (!me) { n.innerHTML = ""; w.innerHTML = ""; return; }
   const h = location.hash.slice(1) || "/", a = (href, txt, on) => `<a href="#${href}" class="${on ? "on" : ""}">${txt}</a>`;
@@ -90,7 +90,7 @@ function nav() {
   }
   n.innerHTML = links;
   const initials = String(me.full_name || "R").trim().charAt(0).toUpperCase() || "R";
-  const roleLabel = me.role === "admin" ? "Super Admin" : me.role.charAt(0).toUpperCase() + me.role.slice(1);
+  const roleLabel = me.role === "admin" ? "Admin" : me.role.charAt(0).toUpperCase() + me.role.slice(1);
   w.innerHTML = `<span class="avatar" aria-hidden="true">${esc(initials)}</span><span class="who-copy"><strong>${esc(me.full_name)}</strong><span class="role">${esc(roleLabel)}</span></span><span class="account-actions"><a href="#/password" class="linkbtn">Password settings</a><button class="linkbtn" id="out">Sign out</button></span>`;
   document.getElementById("out").onclick = () => signOut();
 }function loginView(msg, ok) {
@@ -145,7 +145,7 @@ function registerView() {
   <div id="fm" role="alert"></div>
   <form id="f"><div class="field"><select class="rolesel" id="kind"><option value="parent">Parent</option><option value="teacher">Teacher</option></select></div>
   <div class="cols2"><div class="field"><label>Full name</label><input type="text" id="fn" required maxlength="80"></div><div class="field"><label>Email</label><input type="email" id="em" required autocomplete="username"></div></div>
-  <fieldset id="gp" class="fs"><div class="cols2"><div class="field"><label>Child's Student ID</label><input type="text" id="cid" required maxlength="40" autocomplete="off" placeholder="e.g. ADAOKA-7K3QD"></div><div class="field"><label>Child's full name</label><input type="text" id="cnm" required maxlength="80"></div></div>
+  <fieldset id="gp" class="fs"><div class="cols2"><div class="field"><label>Child's Student ID</label><input type="text" id="cid" required maxlength="40" autocomplete="off" placeholder="e.g. TWSXXX"></div><div class="field"><label>Child's full name</label><input type="text" id="cnm" required maxlength="80"></div></div>
   <div class="field"><label>You are the child's</label><select id="crel">${REL}</select></div></fieldset>
   <fieldset id="gt" class="fs" hidden disabled><div class="field"><label>Your username in the exam app</label><input type="text" id="un" required maxlength="60"></div></fieldset>
   <div class="cols2"><div class="field"><label>Password</label>${pwBox("pw", "new-password")}<div class="hint">At least 10 characters, letters and numbers.</div></div><div class="field"><label>Confirm password</label>${pwBox("pw2", "new-password")}</div></div>
