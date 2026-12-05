@@ -145,7 +145,7 @@ function registerView() {
   <div id="fm" role="alert"></div>
   <form id="f"><div class="field"><select class="rolesel" id="kind"><option value="parent">Parent</option><option value="teacher">Teacher</option></select></div>
   <div class="cols2"><div class="field"><label>Full name</label><input type="text" id="fn" required maxlength="80"></div><div class="field"><label>Email</label><input type="email" id="em" required autocomplete="username"></div></div>
-  <fieldset id="gp" class="fs"><div class="cols2"><div class="field"><label>Child's Student ID</label><input type="text" id="cid" required maxlength="40" autocomplete="off" placeholder="e.g. ASDTRD-QGSH"></div><div class="field"><label>Child's full name</label><input type="text" id="cnm" required maxlength="80"></div></div>
+  <fieldset id="gp" class="fs"><div class="cols2"><div class="field"><label>Child's Student ID</label><input type="text" id="cid" required maxlength="40" autocomplete="off" placeholder="e.g. ASDTRD-QGSHGGG"></div><div class="field"><label>Child's full name</label><input type="text" id="cnm" required maxlength="80"></div></div>
   <div class="field"><label>You are the child's</label><select id="crel">${REL}</select></div></fieldset>
   <fieldset id="gt" class="fs" hidden disabled><div class="field"><label>Your username in the exam app</label><input type="text" id="un" required maxlength="60"></div></fieldset>
   <div class="cols2"><div class="field"><label>Password</label>${pwBox("pw", "new-password")}<div class="hint">At least 10 characters, letters and numbers.</div></div><div class="field"><label>Confirm password</label>${pwBox("pw2", "new-password")}</div></div>
