@@ -443,6 +443,7 @@ body.examing .sitefooter { display: none; }   /* nothing to distract students du
   .tbl-head { cursor: default; }
 }
 @media print { .tbl, .modal.gate { display: none !important; } }
+
 /* ---------- live clock (every page) */
 .rexx-clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; white-space: nowrap; color: #fff; }
 .rexx-clock .rc-time { font: 700 1.15rem ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
@@ -450,6 +451,7 @@ body.examing .sitefooter { display: none; }   /* nothing to distract students du
 .rexx-clock.floating { position: fixed; top: 8px; right: 12px; z-index: 30; background: var(--ink); padding: 6px 12px; border-radius: 10px; }
 @media (max-width: 860px) { .rexx-clock .rc-date { display: none; } }
 @media print { .rexx-clock { display: none !important; } }
+
 /* ==========================================================
    Symbols and formulas panel (teacher's question editor)
    ========================================================== */
@@ -497,4 +499,3 @@ body.examing .sitefooter { display: none; }   /* nothing to distract students du
 .eye:hover { color: var(--ink); }
 .eye:focus-visible { outline: 2px solid var(--accent); }
 .eye svg { width: 20px; height: 20px; }
-
