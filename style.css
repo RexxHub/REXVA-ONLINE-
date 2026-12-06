@@ -443,15 +443,25 @@ body.examing .sitefooter { display: none; }   /* nothing to distract students du
   .tbl-head { cursor: default; }
 }
 @media print { .tbl, .modal.gate { display: none !important; } }
-
-/* ---------- live clock (every page) */
-.rexx-clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; white-space: nowrap; color: #fff; }
-.rexx-clock .rc-time { font: 700 1.15rem ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.rexx-clock .rc-date { font-size: .74rem; color: #aab3c9; }
-.rexx-clock.floating { position: fixed; top: 8px; right: 12px; z-index: 30; background: var(--ink); padding: 6px 12px; border-radius: 10px; }
-@media (max-width: 860px) { .rexx-clock .rc-date { display: none; } }
-@media print { .rexx-clock { display: none !important; } }
-
+/* the live clock: time and date, each in its own tile, at the top right of the page */
+.clockbar { display: flex; justify-content: flex-end; max-width: 1120px; width: 100%; margin: 0 auto; padding: 14px 20px 0; }
+.clockbar + main { padding-top: 14px; }
+.clockbar .rexx-clock.split { display: flex; flex-direction: row; align-items: stretch; gap: 10px; margin: 0; padding: 0; white-space: normal; }
+.rc-tile { border: 1px solid var(--line, #202733); background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 14px; }
+.rc-timebox { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; column-gap: 6px; align-items: baseline; align-content: center; color: #fff; line-height: 1; }
+.rc-hm { font-weight: 600; font-size: 1.5rem; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.rc-ss { font-weight: 500; font-size: .9rem; color: #aab3c9; font-variant-numeric: tabular-nums; min-width: 1.7em; }
+.rc-ap { font-weight: 600; font-size: .72rem; letter-spacing: .1em; color: var(--accent); margin-left: 2px; }
+.rc-datebox { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.rc-wd { font-weight: 600; font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); line-height: 1; }
+.rc-dm { font-weight: 500; font-size: .9rem; color: #fff; line-height: 1.1; }
+@media (max-width: 900px) {
+  .clockbar { padding: 10px 14px 0; }
+  .rc-tile { padding: 6px 10px; }
+  .rc-hm { font-size: 1.2rem; }
+  .rc-ss { display: none; }
+}
+@media print { .clockbar { display: none !important; } }
 /* ==========================================================
    Symbols and formulas panel (teacher's question editor)
    ========================================================== */
