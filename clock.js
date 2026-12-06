@@ -17,8 +17,19 @@
   const dateEl = document.createElement('span'); dateEl.className = 'rc-date';
   box.append(timeEl, dateEl);
 
-  const examMode = document.body.classList.contains('examing');
-   const host = document.querySelector('.examtop .inner') || document.querySelector('.topbar .inner');
+  // Sidebar clock: the time and the date each get their own tile (the exam header keeps the original single clock).
+  const sideHost = !document.querySelector('.examtop .inner') && !document.querySelector('.topbar .inner') && document.querySelector('.sidebar');
+  let hm, ss, ap, wd, dm;
+  if (sideHost) {
+    const mk = (tag, cls, parent) => { const e = document.createElement(tag); e.className = cls; if (parent) parent.append(e); return e; };
+    box.textContent = ''; box.classList.add('split');
+    const tBox = mk('div', 'rc-tile rc-timebox', box);
+    hm = mk('span', 'rc-hm', tBox); ss = mk('span', 'rc-ss', tBox); ap = mk('span', 'rc-ap', tBox);
+    const dBox = mk('div', 'rc-tile rc-datebox', box);
+    wd = mk('span', 'rc-wd', dBox); dm = mk('span', 'rc-dm', dBox);
+  }
+
+  const host = document.querySelector('.examtop .inner') || document.querySelector('.topbar .inner');
   const col = !host && document.querySelector('.maincol');
   if (host) {                                       // exam header keeps its original place
     const anchor = host.querySelector('#timer') || host.querySelector('.who');
@@ -29,15 +40,24 @@
   } else {                                          // page without a header: small pill at the top right
     box.classList.add('floating'); document.body.append(box);
   }
-  } else {                                          // page without a header: small pill at the top right
-    box.classList.add('floating'); document.body.append(box);
-  }
 
   const tfmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
   const dfmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const wfmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
+  const mfmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const two = n => (n < 10 ? '0' : '') + n;
   let lastDay = '';
   function tick() {
     const d = now();
+    if (sideHost) {                                   // 2:09 | :20 | PM    and    SATURDAY | 5 December 2026
+      const h = d.getHours();
+      hm.textContent = (h % 12 || 12) + ':' + two(d.getMinutes());
+      ss.textContent = ':' + two(d.getSeconds());
+      ap.textContent = h < 12 ? 'AM' : 'PM';
+      const day2 = mfmt.format(d);
+      if (day2 !== lastDay) { wd.textContent = wfmt.format(d); dm.textContent = day2; lastDay = day2; }
+      return;
+    }
     timeEl.textContent = tfmt.format(d);
     const day = dfmt.format(d);
     if (day !== lastDay) { dateEl.textContent = day; lastDay = day; }
