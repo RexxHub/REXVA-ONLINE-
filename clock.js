@@ -18,12 +18,17 @@
   box.append(timeEl, dateEl);
 
   const examMode = document.body.classList.contains('examing');
-  const host = examMode
-    ? document.querySelector('.examtop .inner') || document.querySelector('.topbar .inner')
-    : document.querySelector('.workspacebar .inner') || document.querySelector('.topbar .inner');
-  if (host) {
-    const anchor = host.querySelector('#timer') || host.querySelector('.online-ready') || host.querySelector('.who');
+   const host = document.querySelector('.examtop .inner') || document.querySelector('.topbar .inner');
+  const col = !host && document.querySelector('.maincol');
+  if (host) {                                       // exam header keeps its original place
+    const anchor = host.querySelector('#timer') || host.querySelector('.who');
     anchor ? host.insertBefore(box, anchor) : host.append(box);
+  } else if (col) {                                 // two-column pages: time and date at the top right
+    const bar = document.createElement('div'); bar.className = 'clockbar no-print';
+    bar.append(box); col.prepend(bar);
+  } else {                                          // page without a header: small pill at the top right
+    box.classList.add('floating'); document.body.append(box);
+  }
   } else {                                          // page without a header: small pill at the top right
     box.classList.add('floating'); document.body.append(box);
   }
