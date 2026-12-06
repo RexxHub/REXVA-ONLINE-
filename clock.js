@@ -17,9 +17,12 @@
   const dateEl = document.createElement('span'); dateEl.className = 'rc-date';
   box.append(timeEl, dateEl);
 
-  const host = document.querySelector('.examtop .inner') || document.querySelector('.topbar .inner');
+  const examMode = document.body.classList.contains('examing');
+  const host = examMode
+    ? document.querySelector('.examtop .inner') || document.querySelector('.topbar .inner')
+    : document.querySelector('.workspacebar .inner') || document.querySelector('.topbar .inner');
   if (host) {
-    const anchor = host.querySelector('#timer') || host.querySelector('.who');
+    const anchor = host.querySelector('#timer') || host.querySelector('.online-ready') || host.querySelector('.who');
     anchor ? host.insertBefore(box, anchor) : host.append(box);
   } else {                                          // page without a header: small pill at the top right
     box.classList.add('floating'); document.body.append(box);
