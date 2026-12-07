@@ -25,15 +25,18 @@
     .rexx-clock .rc-time { font:700 1.15rem ui-monospace,"Cascadia Mono",Consolas,monospace; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
     .rexx-clock .rc-date { color:#aab3c9; font-size:.74rem; }
     .rexx-clock.floating { position:fixed; z-index:30; top:8px; right:12px; padding:6px 12px; border-radius:10px; background:var(--ink); }
-    .workspacebar .rexx-clock.split { display:flex; flex-direction:row; align-items:center; justify-self:end; gap:9px; margin:0; padding:0; white-space:nowrap; }
+    .workspacebar .inner { grid-template-columns:minmax(0,1fr) auto auto; }
+    .workspacebar .online-ready { grid-column:3; }
+    .workspacebar .rexx-clock.split { grid-column:2; justify-self:end; display:flex; flex-direction:row; align-items:center; gap:9px; margin:0; padding:0; white-space:nowrap; }
     .workspacebar .rexx-clock .rc-tile { display:flex; flex-direction:row; align-items:baseline; gap:5px; padding:0; border:0; border-radius:0; background:transparent; }
     .workspacebar .rexx-clock .rc-timebox { color:var(--ink); line-height:1; }
-    .workspacebar .rexx-clock .rc-hm { font-size:1.02rem; font-weight:700; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
-    .workspacebar .rexx-clock .rc-ss { color:var(--muted); font-size:.7rem; font-variant-numeric:tabular-nums; }
-    .workspacebar .rexx-clock .rc-ap { margin-left:1px; color:var(--accent); font-size:.64rem; font-weight:700; letter-spacing:.08em; }
-    .workspacebar .rexx-clock .rc-wd { color:var(--accent); font-size:.64rem; font-weight:700; letter-spacing:.08em; line-height:1; text-transform:uppercase; }
-    .workspacebar .rexx-clock .rc-dm { color:var(--ink); font-size:.72rem; font-weight:500; line-height:1; }
+    .workspacebar .rexx-clock .rc-hm { color:#f1f5f9; font-size:1.02rem; font-weight:700; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+    .workspacebar .rexx-clock .rc-ss { color:#aab3c9; font-size:.7rem; font-variant-numeric:tabular-nums; }
+    .workspacebar .rexx-clock .rc-ap { margin-left:1px; color:#a69db8; font-size:.64rem; font-weight:700; letter-spacing:.08em; }
+    .workspacebar .rexx-clock .rc-wd { color:#8ab9b0; font-size:.64rem; font-weight:700; letter-spacing:.08em; line-height:1; text-transform:uppercase; }
+    .workspacebar .rexx-clock .rc-dm { color:#f1f5f9; font-size:.72rem; font-weight:500; line-height:1; }
     @media (max-width:760px) {
+      .workspacebar .inner { grid-template-columns:minmax(0,1fr) auto auto; }
       .workspacebar .rexx-clock.split { gap:6px; }
       .workspacebar .rexx-clock .rc-hm { font-size:.86rem; }
       .workspacebar .rexx-clock .rc-ss { display:none; }
@@ -43,12 +46,14 @@
       .rexx-clock .rc-date { display:none; }
     }
     @media (max-width:430px) {
+      .workspacebar .inner { grid-template-columns:minmax(0,1fr) auto auto; gap:4px; }
       .workspacebar .rexx-clock.split { gap:4px; }
       .workspacebar .rexx-clock .rc-hm { font-size:.76rem; }
       .workspacebar .rexx-clock .rc-ap { font-size:.56rem; }
       .workspacebar .rexx-clock .rc-tile { gap:3px; }
       .workspacebar .rexx-clock .rc-wd { font-size:.52rem; letter-spacing:.04em; }
       .workspacebar .rexx-clock .rc-dm { font-size:.58rem; }
+      .workspacebar .online-ready { gap:4px; font-size:.62rem; }
     }
     @media print { .rexx-clock { display:none !important; } }
   `;
@@ -67,19 +72,19 @@
 
   if (splitClock) {
     box.classList.add('split');
-    const timeTile = document.createElement('div');
-    timeTile.className = 'rc-tile rc-timebox';
+    const timeLine = document.createElement('div');
+    timeLine.className = 'rc-tile rc-timebox';
     hm = document.createElement('span'); hm.className = 'rc-hm';
     ss = document.createElement('span'); ss.className = 'rc-ss';
     ap = document.createElement('span'); ap.className = 'rc-ap';
-    timeTile.append(hm, ss, ap);
+    timeLine.append(hm, ss, ap);
 
-    const dateTile = document.createElement('div');
-    dateTile.className = 'rc-tile rc-datebox';
+    const dateLine = document.createElement('div');
+    dateLine.className = 'rc-tile rc-datebox';
     wd = document.createElement('span'); wd.className = 'rc-wd';
     dm = document.createElement('span'); dm.className = 'rc-dm';
-    dateTile.append(wd, dm);
-    box.append(timeTile, dateTile);
+    dateLine.append(wd, dm);
+    box.append(timeLine, dateLine);
   } else {
     timeEl = document.createElement('span'); timeEl.className = 'rc-time';
     dateEl = document.createElement('span'); dateEl.className = 'rc-date';
