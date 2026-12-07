@@ -27,7 +27,8 @@
     .rexx-clock.floating { position:fixed; z-index:30; top:8px; right:12px; padding:6px 12px; border-radius:10px; background:var(--ink); }
     .workspacebar .inner { grid-template-columns:minmax(0,1fr) auto auto; }
     .workspacebar .online-ready { grid-column:3; }
-    .workspacebar .rexx-clock.split { grid-column:2; justify-self:end; display:flex; flex-direction:row; align-items:center; gap:9px; margin:0; padding:0; white-space:nowrap; }
+    /* Keep time and date on their own compact lines, immediately before ONLINE READY. */
+    .workspacebar .rexx-clock.split { grid-column:2; justify-self:end; display:flex; flex-direction:column; align-items:flex-end; gap:3px; margin:0; padding:0; white-space:nowrap; }
     .workspacebar .rexx-clock .rc-tile { display:flex; flex-direction:row; align-items:baseline; gap:5px; padding:0; border:0; border-radius:0; background:transparent; }
     .workspacebar .rexx-clock .rc-timebox { color:var(--ink); line-height:1; }
     .workspacebar .rexx-clock .rc-hm { color:#f1f5f9; font-size:1.02rem; font-weight:700; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
@@ -37,7 +38,7 @@
     .workspacebar .rexx-clock .rc-dm { color:#f1f5f9; font-size:.72rem; font-weight:500; line-height:1; }
     @media (max-width:760px) {
       .workspacebar .inner { grid-template-columns:minmax(0,1fr) auto auto; }
-      .workspacebar .rexx-clock.split { gap:6px; }
+      .workspacebar .rexx-clock.split { gap:3px; }
       .workspacebar .rexx-clock .rc-hm { font-size:.86rem; }
       .workspacebar .rexx-clock .rc-ss { display:none; }
       .workspacebar .rexx-clock .rc-tile { gap:4px; }
@@ -47,7 +48,7 @@
     }
     @media (max-width:430px) {
       .workspacebar .inner { grid-template-columns:minmax(0,1fr) auto auto; gap:4px; }
-      .workspacebar .rexx-clock.split { gap:4px; }
+      .workspacebar .rexx-clock.split { gap:2px; }
       .workspacebar .rexx-clock .rc-hm { font-size:.76rem; }
       .workspacebar .rexx-clock .rc-ap { font-size:.56rem; }
       .workspacebar .rexx-clock .rc-tile { gap:3px; }
