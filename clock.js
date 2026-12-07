@@ -56,7 +56,7 @@
     .rc-datebox { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; white-space:nowrap; }
     .rc-wd { font-weight:600; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); line-height:1; }
     .rc-dm { font-weight:500; font-size:.9rem; color:#fff; line-height:1.1; }
-    .rexx-clock { display:flex; flex-direction:column; align-items:flex-end; line-height:1.15; white-space:nowrap; color:#fff; }
+    .rexx-clock { display:flex; flex-direction:row; align-items:flex-end; line-height:1.15; white-space:nowrap; color:#fff; }
     .rexx-clock .rc-time { font:700 1.15rem ui-monospace,"Cascadia Mono",Consolas,monospace; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
     .rexx-clock .rc-date { color:#aab3c9; font-size:.74rem; }
     .rexx-clock.floating { position:fixed; z-index:30; top:8px; right:12px; padding:6px 12px; border-radius:10px; background:var(--ink); }
