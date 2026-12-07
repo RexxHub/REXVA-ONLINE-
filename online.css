@@ -96,7 +96,7 @@ body.authmode main { max-width: none; padding: 0; }
   body:not(.examing) .workspace-title { justify-self: start; color: var(--ink); font-size: .93rem; font-weight: 700; }
   body:not(.examing) .online-ready { justify-self: end; display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: .82rem; white-space: nowrap; }
   body:not(.examing) .online-ready i { width: 10px; height: 10px; border-radius: 50%; background: #8ab9b0; }
-  body:not(.examing) .workspacebar .rexx-clock { position: static; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; color: var(--ink); white-space: nowrap; }
+  body:not(.examing) .workspacebar .rexx-clock { position: static; display: flex; flex-direction: row; align-items: center; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; color: var(--ink); white-space: nowrap; }
   body:not(.examing) .workspacebar .rc-time { color: var(--ink); font: 700 1.15rem/1.15 ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
   body:not(.examing) .workspacebar .rc-date { color: var(--muted); font-size: .74rem; }
 
