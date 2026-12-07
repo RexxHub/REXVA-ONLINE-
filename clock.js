@@ -53,14 +53,14 @@
     .rc-hm { font-weight:600; font-size:1.5rem; line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
     .rc-ss { font-weight:500; font-size:.9rem; color:#aab3c9; font-variant-numeric:tabular-nums; min-width:1.7em; }
     .rc-ap { font-weight:600; font-size:.72rem; letter-spacing:.1em; color:var(--accent); margin-left:2px; }
-    .rc-datebox { display:flex; flex-direction:row; align-items:baseline; justify-content:center; gap:6px; white-space:nowrap; }
+    .rc-datebox { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; white-space:nowrap; }
     .rc-wd { font-weight:600; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); line-height:1; }
     .rc-dm { font-weight:500; font-size:.9rem; color:#fff; line-height:1.1; }
     .rexx-clock { display:flex; flex-direction:column; align-items:flex-end; line-height:1.15; white-space:nowrap; color:#fff; }
     .rexx-clock .rc-time { font:700 1.15rem ui-monospace,"Cascadia Mono",Consolas,monospace; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
     .rexx-clock .rc-date { color:#aab3c9; font-size:.74rem; }
     .rexx-clock.floating { position:fixed; z-index:30; top:8px; right:12px; padding:6px 12px; border-radius:10px; background:var(--ink); }
-    /* Online workspace header: compact row of separate time/date tiles before ONLINE READY. */
+    /* Match the sample: time tile and date tile inline, with weekday above the calendar date. */
     .workspacebar .inner { grid-template-columns:minmax(0,1fr) auto auto; }
     .workspacebar .online-ready { grid-column:3; }
     .workspacebar .rexx-clock.split { grid-column:2; justify-self:end; display:flex; flex-direction:row; align-items:stretch; gap:8px; margin:0; padding:0; white-space:nowrap; }
@@ -69,8 +69,9 @@
     .workspacebar .rexx-clock .rc-hm { color:#f1f5f9; font-size:1.02rem; font-weight:700; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
     .workspacebar .rexx-clock .rc-ss { color:#aab3c9; font-size:.7rem; font-variant-numeric:tabular-nums; }
     .workspacebar .rexx-clock .rc-ap { margin-left:1px; color:#a69db8; font-size:.64rem; font-weight:700; letter-spacing:.08em; }
-    .workspacebar .rexx-clock .rc-wd { color:#8ab9b0; font-size:.64rem; font-weight:700; letter-spacing:.08em; line-height:1; text-transform:uppercase; }
-    .workspacebar .rexx-clock .rc-dm { color:#f1f5f9; font-size:.72rem; font-weight:500; line-height:1; }
+    .workspacebar .rexx-clock .rc-datebox { flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; }
+    .workspacebar .rexx-clock .rc-wd { color:#e8a24a; font-size:.64rem; font-weight:700; letter-spacing:.14em; line-height:1; text-transform:uppercase; }
+    .workspacebar .rexx-clock .rc-dm { color:#f1f5f9; font-size:.82rem; font-weight:500; line-height:1.1; }
     @media (max-width:900px) {
       .clockbar { padding:10px 14px 0; }
       .rc-tile { padding:6px 10px; }
@@ -109,7 +110,7 @@
   let lastDay = '';
   function tick() {
     const d = now();
-    if (sideHost) {                                   // 2:09 | :20 | PM    and    SATURDAY | 5 December 2026
+    if (sideHost) {                                   // 12:20 | :11 | AM    and    TUESDAY / 8 December 2026
       const h = d.getHours();
       hm.textContent = (h % 12 || 12) + ':' + two(d.getMinutes());
       ss.textContent = ':' + two(d.getSeconds());
