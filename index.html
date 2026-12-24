@@ -4,9 +4,10 @@
 <title>Sign in to REXVA CBT · Online</title><link rel="icon" type="image/png" href="brand/favicon.png">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="online.css">
 </head><body>
-<header class="topbar no-print"><div class="inner"><a class="brand" href="#/"><img class="logo" src="brand/logo.png" alt="" width="36" height="36"><em>REXVA CBT</em></a><nav id="nav"></nav><div class="who" id="who"></div></div></header>
+<header class="topbar no-print"><div class="inner"><a class="brand" href="#/"><img class="logo" src="brand/logo.png" alt=""><span class="brand-copy"><em>REXVA CBT</em><small>Result workspace</small></span></a><div class="nav-label">WORKSPACE</div><nav id="nav"></nav><div class="who" id="who"></div></div></header>
+<header class="workspacebar no-print" aria-label="Online workspace status"><div class="inner"><strong class="workspace-title" id="workspaceTitle">Online workspace</strong><div class="online-ready" role="status"><i aria-hidden="true"></i><span>Online-ready</span></div></div></header>
 <main id="app"></main>
-<footer class="sitefooter mainfoot no-print"><div class="inner"><span class="fbrand"><img class="logo" src="brand/logo.png" alt="" width="22" height="22">Rexx<em>Hub</em></span><span class="fmeta">Exams Offline, Results Online &middot; &copy; <span id="yr"></span> REXVA CBT &middot; V1.3.0</span></div></footer>
+<footer class="sitefooter mainfoot no-print"><div class="inner"><span class="fbrand"><img class="logo" src="brand/logo.png" alt="" width="22" height="22">Rexx<em>Hub</em></span><span class="fmeta">Exams Offline, Results Online &middot; &copy; <span id="yr"></span> REXVA CBT &middot; V1.4.0</span></div></footer>
 <div id="printArea"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -37,7 +38,7 @@ async function all(table, sel, f) {
 }
 const EYE1 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE0 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
-const FOOT = `<footer class="sitefooter"><div class="inner"><span class="fbrand"><img class="logo" src="brand/logo.png" alt="" width="22" height="22">Rexx<em>Hub</em></span><span class="fmeta">Exams Offline, Results Online &middot; &copy; ${new Date().getFullYear()} REXVA CBT &middot; V1.3.0</span></div></footer>`;
+const FOOT = `<footer class="sitefooter"><div class="inner"><span class="fbrand"><img class="logo" src="brand/logo.png" alt="" width="22" height="22">Rexx<em>Hub</em></span><span class="fmeta">Exams Offline, Results Online &middot; &copy; ${new Date().getFullYear()} REXVA CBT &middot; V1.4.0</span></div></footer>`;
 const REL = ["Mother", "Father", "Guardian", "Other"].map(r => `<option>${r}</option>`).join("");
 const normId = s => String(s || "").toLowerCase().replace(/[\s-]/g, "");
 const okPw = p => p.length >= 10 && /[a-z]/i.test(p) && /\d/.test(p);
@@ -73,25 +74,65 @@ async function signOut(msg) {
   history.replaceState(null, "", location.pathname); route();
 }
 function nav() {
-  const n = document.getElementById("nav"), w = document.getElementById("who");
-  if (!me) { n.innerHTML = w.innerHTML = ""; return; }
+  const n = document.getElementById("nav"), w = document.getElementById("who"), title = document.getElementById("workspaceTitle");
+  const workspace = !me ? "Online workspace" : me.role === "admin" ? "Admin workspace" : me.role === "teacher" ? "Teacher workspace" : "Parent workspace";
+  if (title) title.textContent = workspace;
+  if (!me) { n.innerHTML = ""; w.innerHTML = ""; return; }
   const h = location.hash.slice(1) || "/", a = (href, txt, on) => `<a href="#${href}" class="${on ? "on" : ""}">${txt}</a>`;
-  n.innerHTML = me.role === "parent" ? a("/", "My children", h === "/") :
-    a("/", "Exams", h === "/" || h.startsWith("/exam")) + a("/subjects", "Subjects", h.startsWith("/subject")) +
-    (me.role === "admin" ? a("/parents", "Parents", h === "/parents") + a("/upload", "Upload results", h === "/upload") + a("/teachers", "Teachers", h === "/teachers") : "");
-  w.innerHTML = `<span>${esc(me.full_name)}</span><span class="role">${esc(me.role)}</span><a href="#/password" class="linkbtn">Password</a><button class="linkbtn" id="out">Sign Out</button>`;
+  let links = "";
+  if (me.role === "parent") links = a("/", "My children", h === "/" || h.startsWith("/review"));
+  else {
+    const homeOn = me.role === "admin" ? h === "/" : h === "/" || h.startsWith("/exam");
+    links = a("/", me.role === "admin" ? "Dashboard" : "Exams", homeOn);
+    if (me.role === "admin") links += a("/exams", "All exams", h === "/exams" || h.startsWith("/exam"));
+    links += a("/subjects", "Subjects", h.startsWith("/subject"));
+    if (me.role === "admin") links += a("/parents", "Parents", h === "/parents") + a("/upload", "Upload results", h === "/upload") + a("/teachers", "Teachers", h === "/teachers") + a("/teacher-subjects", "Teachers by subject", h === "/teacher-subjects");
+  }
+  n.innerHTML = links;
+  const initials = String(me.full_name || "R").trim().charAt(0).toUpperCase() || "R";
+  const roleLabel = me.role === "admin" ? "Admin" : me.role.charAt(0).toUpperCase() + me.role.slice(1);
+  w.innerHTML = `<span class="avatar" aria-hidden="true">${esc(initials)}</span><span class="who-copy"><strong>${esc(me.full_name)}</strong><span class="role">${esc(roleLabel)}</span></span><span class="account-actions"><a href="#/password" class="linkbtn">Password settings</a><button class="linkbtn" id="out">Sign out</button></span>`;
   document.getElementById("out").onclick = () => signOut();
 }
+
 function loginView(msg, ok) {
   const m = msg || notice; notice = "";
-  authPage(`<div class="loginhead"><img class="loginlogo" src="brand/logo.png" alt="" width="108" height="108"><h1 class="loginname"><strong>REXVA CBT</strong></h1><p class="tag">Exams Offline, Results Online</p></div>
-  <div class="authcard"><div id="fm" role="alert"></div>
-  <form id="f"><div class="field"><select class="rolesel" id="role" aria-label="Who is signing in"><option value="teacher">Teacher</option><option value="parent">Parent</option><option value="admin">Admin</option></select></div>
-  <div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="username" autofocus required placeholder="you@example.com"></div>
-  <div class="field"><label for="pw">Password</label>${pwBox("pw", "current-password")}</div>
-  <label class="check"><input type="checkbox" id="keep"> Keep me signed in on this device</label>
-  <button class="btn primary block" type="submit">Sign In</button></form>
-  <p class="small muted" style="margin:18px 0 0;text-align:center"><a href="#" id="fg">Forgot password?</a><br>No account yet? <a href="#/register">Sign Up</a></p></div>`, "loginpage");
+  authPage(`
+    <div class="loginhead">
+      <img class="loginlogo" src="brand/logo.png" alt="REXVA CBT">
+      <h1 class="loginname">REXVA CBT</h1>
+      <span class="loginbadge">ONLINE</span>
+    </div>
+    <div class="authcard">
+      <div id="fm" role="alert"></div>
+      <form id="f">
+        <div class="field">
+          <select class="rolesel" id="role" aria-label="Who is signing in">
+            <option value="teacher">Teacher</option>
+            <option value="parent">Parent</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="field">
+          <input id="em" type="email" autocomplete="username" autofocus required placeholder="Email address">
+        </div>
+        <div class="field">
+          <div class="pwwrap">
+            <input id="pw" type="password" autocomplete="current-password" required placeholder="Password">
+            <button type="button" class="eye" data-eye="pw" aria-label="Show password">${EYE1}</button>
+          </div>
+        </div>
+        <div class="auth-links-row">
+          <a href="#" id="fg">Forgot password?</a>
+          <a href="#/register">Sign up</a>
+        </div>
+        <button class="btn primary block" type="submit">Sign in</button>
+        <label class="check auth-keep">
+          <input type="checkbox" id="keep"> Keep me signed in on this device
+        </label>
+      </form>
+    </div>
+  `, "loginpage");
   say(m, ok);
   const em = document.getElementById("em");
   const fg = document.getElementById("fg");
@@ -128,20 +169,87 @@ function loginView(msg, ok) {
     last = Date.now(); route();
   };
 }
+
 function registerView() {
-  authPage(`<div class="authcard wide"><div class="brand"><img class="logo" src="brand/logo.png" alt="" width="36" height="36"><em>REXVA CBT</em></div>
-  <p class="tag">Create a teacher or parent account. Teachers are approved by the school admin. A parent sees results only after the school confirms the child link.</p>
-  <div id="fm" role="alert"></div>
-  <form id="f"><div class="field"><select class="rolesel" id="kind"><option value="parent">Parent</option><option value="teacher">Teacher</option></select></div>
-  <div class="cols2"><div class="field"><label>Full name</label><input type="text" id="fn" required maxlength="80"></div><div class="field"><label>Email</label><input type="email" id="em" required autocomplete="username"></div></div>
-  <fieldset id="gp" class="fs"><div class="cols2"><div class="field"><label>Child's Student ID</label><input type="text" id="cid" required maxlength="40" autocomplete="off" placeholder="e.g. ADAOKA-7K3QD"></div><div class="field"><label>Child's full name</label><input type="text" id="cnm" required maxlength="80"></div></div>
-  <div class="field"><label>You are the child's</label><select id="crel">${REL}</select></div></fieldset>
-  <fieldset id="gt" class="fs" hidden disabled><div class="field"><label>Your username in the exam app</label><input type="text" id="un" required maxlength="60"></div></fieldset>
-  <div class="cols2"><div class="field"><label>Password</label>${pwBox("pw", "new-password")}<div class="hint">At least 10 characters, letters and numbers.</div></div><div class="field"><label>Confirm password</label>${pwBox("pw2", "new-password")}</div></div>
-  <button class="btn primary block" type="submit">Sign Up</button></form>
-  <p class="small muted" style="margin:18px 0 0;text-align:center"><a href="#/">Back to Sign In Page</a></p></div>`, "");
+  authPage(`
+    <div class="loginhead">
+      <img class="loginlogo" src="brand/logo.png" alt="REXVA CBT">
+      <h1 class="loginname">REXVA CBT</h1>
+      <span class="loginbadge">SIGN UP</span>
+    </div>
+    <div class="authcard wide">
+      <div id="fm" role="alert"></div>
+      <form id="f">
+        <div class="field">
+          <select class="rolesel" id="kind" aria-label="Account type">
+            <option value="parent">Parent</option>
+            <option value="teacher">Teacher</option>
+          </select>
+        </div>
+
+        <div class="cols2">
+          <div class="field">
+            <input type="text" id="fn" required maxlength="80" placeholder="Full name">
+          </div>
+          <div class="field">
+            <input type="email" id="em" required autocomplete="username" placeholder="Email address">
+          </div>
+        </div>
+
+        <fieldset id="gp" class="fs">
+          <div class="cols2">
+            <div class="field">
+              <input type="text" id="cid" required maxlength="40" autocomplete="off" placeholder="Child's Student ID (e.g. ASDTRD-QGSHGGG)">
+            </div>
+            <div class="field">
+              <input type="text" id="cnm" required maxlength="80" placeholder="Child's full name">
+            </div>
+          </div>
+          <div class="field">
+            <select class="rolesel" id="crel" aria-label="Relationship to child">${REL}</select>
+          </div>
+        </fieldset>
+
+        <fieldset id="gt" class="fs" hidden disabled>
+          <div class="field">
+            <input type="text" id="un" required maxlength="60" placeholder="Your username in the exam app">
+          </div>
+        </fieldset>
+
+        <div class="cols2">
+          <div class="field">
+            <div class="pwwrap">
+              <input id="pw" type="password" autocomplete="new-password" required placeholder="Password (10+ chars)">
+              <button type="button" class="eye" data-eye="pw" aria-label="Show password">${EYE1}</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="pwwrap">
+              <input id="pw2" type="password" autocomplete="new-password" required placeholder="Confirm password">
+              <button type="button" class="eye" data-eye="pw2" aria-label="Show password">${EYE1}</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="auth-consent">
+          Teachers require admin approval. Parents see results once the school confirms the child link. Password needs 10+ characters with letters and numbers.
+        </p>
+
+        <button class="btn primary block" type="submit">Sign up</button>
+      </form>
+
+      <div class="auth-links-row" style="justify-content:center;margin-top:20px;margin-bottom:0;">
+        <a href="#/">Already have an account? Sign in</a>
+      </div>
+    </div>
+  `, "loginpage registerpage");
+
   const $ = id => document.getElementById(id), kind = $("kind");
-  kind.onchange = () => { const t = kind.value === "teacher"; $("gt").hidden = $("gt").disabled = !t; $("gp").hidden = $("gp").disabled = t; };
+  kind.onchange = () => {
+    const t = kind.value === "teacher";
+    $("gt").hidden = $("gt").disabled = !t;
+    $("gp").hidden = $("gp").disabled = t;
+  };
   $("f").onsubmit = async e => {
     e.preventDefault();
     if (!okPw($("pw").value)) return say("Password must be at least 10 characters with letters and numbers.");
@@ -154,6 +262,8 @@ function registerView() {
     loginView(t ? "Account created. Confirm your email if asked, then sign in. The admin must approve you before you see results." : "Account created. Confirm your email if asked, then sign in. Results appear once the school confirms your child's link.", true);
   };
 }
+
+
 function passwordView() {
   app.innerHTML = `<div class="card" style="max-width:480px;margin:0 auto"><h1>Change password</h1><div id="fm" role="alert"></div><form id="f">
   <div class="field"><label>New password</label>${pwBox("n1", "new-password")}<div class="hint">At least 10 characters, letters and numbers.</div></div>
@@ -188,14 +298,16 @@ async function route() {
   app.innerHTML = `<p class="muted">Loading…</p>`;
   try {
     if (me.role === "parent") return p[1] === "review" ? await reviewView(+p[2], decodeURIComponent(p[3] || "")) : await parentHome();
+    if (h === '/exams' && me.role === 'admin') return await examsView(false);
     if (h === "/parents" && me.role === "admin") return await parentsView();
     if (h === "/upload" && me.role === "admin") return await uploadView();
     if (h === "/teachers" && me.role === "admin") return await teachersView();
+    if (h === "/teacher-subjects" && me.role === "admin") return await teacherSubjectsView();
     if (h === "/subjects") return await subjectsView();
     if (p[1] === "subject") return await subjectView(decodeURIComponent(p[2] || ""));
     if (p[1] === "exam" && p[3] === "attempt") return await attemptView(+p[2], +p[4]);
     if (p[1] === "exam") return await examView(+p[2], p[3] || "results");
-    return await examsView();
+    return await examsView(me.role === "admin");
   } catch (e) { app.innerHTML = `<div class="card"><b>Something went wrong.</b> ${esc(e.message)}</div>`; }
 }
 
@@ -273,19 +385,31 @@ async function reviewView(eid, key) {
     l.download = title.replace(/\W+/g, "_") + ".csv"; l.click();
   };
 }
-async function examsView() {
+async function examsView(dashboard = false) {
   const ex = await all("exams", "*", q => q.order("id", { ascending: false }));
-  const at = await all("attempts", "id,exam_id,score,total", q => q.order("id"));
-  let rows = ex.map(e => {
+  const at = await all("attempts", "id,exam_id,score,total,student_username", q => q.order("id"));
+  const renderRow = e => {
     const a = at.filter(x => x.exam_id === e.id), ps = a.map(pct);
     const avg = ps.length ? (ps.reduce((s, v) => s + v, 0) / ps.length).toFixed(1) + "%" : "–";
     const pass = ps.length ? Math.round(ps.filter(v => v >= e.pass_mark).length / ps.length * 100) + "%" : "–";
     return `<tr><td><a href="#/exam/${e.id}">${esc(e.title)}</a></td><td>${esc(e.subject)}</td><td>${esc(e.target_class)}</td>${me.role === "admin" ? `<td>${esc(e.teacher_username)}</td>` : ""}<td>${a.length}</td><td>${avg}</td><td>${pass}</td><td><button class="btn sm" data-pr="${e.id}">Print results</button></td></tr>`;
-  }).join("");
-  app.innerHTML = `<div class="pagehead"><div><h1>Your exams</h1><p>Results appear here after the school admin uploads them.</p></div></div><div class="card scroll">${ex.length ? `<table><tr><th>Exam</th><th>Subject</th><th>Class</th>${me.role === "admin" ? "<th>Teacher</th>" : ""}<th>Students</th><th>Average</th><th>Pass rate</th><th></th></tr>${rows}</table>` : `<p>No exams yet. Results appear here after the school admin uploads them.</p>`}</div>`;
+  };
+  const rows = ex.map(renderRow), shownRows = dashboard ? rows.slice(0, 5) : rows;
+  const table = shownRows.length ? `<div class="tablewrap"><table><tr><th>Exam</th><th>Subject</th><th>Class</th>${me.role === "admin" ? "<th>Teacher</th>" : ""}<th>Students</th><th>Average</th><th>Pass rate</th><th></th></tr>${shownRows.join("")}</table></div>` : `<p class="muted">No exams yet. Results appear here after the school admin uploads them.</p>`;
+  if (dashboard) {
+    const students = new Set(at.map(a => a.student_username).filter(Boolean)).size;
+    const teachers = new Set(ex.map(e => e.teacher_username).filter(Boolean)).size;
+    app.innerHTML = `<div class="pagehead"><div><h1>Admin dashboard</h1><p>Manage accounts and keep an eye on exam results across the school.</p></div></div>
+      <div class="stats"><div class="stat"><b>${students}</b><span>Students with results</span></div><div class="stat"><b>${teachers}</b><span>Teachers with uploaded exams</span></div><div class="stat"><b>${ex.length}</b><span>Exams</span></div><div class="stat"><b>${at.length}</b><span>Submitted attempts</span></div></div>
+      <div class="row dashboard-actions"><a class="btn primary" href="#/upload">Upload results</a><a class="btn" href="#/parents">Manage parents</a><a class="btn" href="#/teachers">Manage teachers</a></div>
+      <div class="card scroll"><div class="row between dashboard-tablehead"><h2>Recent exams</h2><a class="see-all" href="#/exams">See all</a></div>${table}</div>`;
+  } else {
+    const title = me.role === "admin" ? "All exams" : "Your exams";
+    const message = me.role === "admin" ? "Browse uploaded exam results and open a report for more detail." : "Results appear here after the school admin uploads them.";
+    app.innerHTML = `<div class="pagehead"><div><h1>${title}</h1><p>${message}</p></div></div><div class="card scroll">${table}</div>`;
+  }
   app.querySelectorAll("button[data-pr]").forEach(b => b.onclick = () => printResults(+b.dataset.pr));
-}
-async function examView(id, tab) {
+}async function examView(id, tab) {
   const { data: e } = await sb.from("exams").select("*").eq("id", id).single();
   if (!e) throw new Error("Exam not found.");
   const at = await all("attempts", "*", q => q.eq("exam_id", id).order("student_name"));
@@ -390,14 +514,14 @@ function printDoc(html, landscape) {
   let st = document.getElementById("pg");
   if (!st) { st = document.createElement("style"); st.id = "pg"; document.head.appendChild(st); }
   st.textContent = `@page{size:A4 ${landscape ? "landscape" : "portrait"};margin:14mm 12mm 16mm}`;
-  pa.innerHTML = html + `<div class="pf">REXVA V1.3.0 &middot; &copy; 2026 REXVA CBT &middot; Printed ${esc(new Date().toLocaleString())} by ${esc(me.full_name)}</div>`;
+  pa.innerHTML = html + `<div class="pf">REXVA V1.4.0 &middot; &copy; 2026 REXVA CBT &middot; Printed ${esc(new Date().toLocaleString())} by ${esc(me.full_name)}</div>`;
   Promise.all([...pa.querySelectorAll("img")].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))
     .then(() => setTimeout(() => window.print(), 100));
 }
 window.addEventListener("afterprint", () => { document.getElementById("printArea").innerHTML = ""; });
 const pHead = (sub, title, lines) => `<div class="ph"><img src="brand/logo.png" alt=""><div><div class="pt">REXVA CBT</div><div class="ps">${esc(sub)}</div></div></div><h2 class="pdt">${esc(title)}</h2><div class="pm">${lines.filter(Boolean).map(esc).join(" &nbsp;|&nbsp; ")}</div>`;
 const examMeta = (e, tn) => ["Subject: " + subjName(e.subject), e.target_class && "Class: " + e.target_class, "Teacher: " + tn, "Pass mark: " + e.pass_mark + "%", e.duration_min && "Duration: " + e.duration_min + " min", e.opens_at && "Date: " + fd(e.opens_at)];
-const sigBlock = `<div class="sig"><div>Subject teacher</div><div>Head of department</div><div>Principal / Date</div></div>`;
+const sigBlock = `<div class="sig"><div>Subject teacher</div><div>Form teacher</div><div>Coordinator / Date</div></div>`;
 const stats = (list, pm) => {
   const ps = list.map(pct), n = ps.length;
   return n ? { n, avg: ps.reduce((s, v) => s + v, 0) / n, hi: Math.max(...ps), lo: Math.min(...ps), pass: ps.filter(v => v >= pm).length / n * 100 } : { n: 0 };
@@ -472,6 +596,57 @@ const printReports = safe(async id => {
   printDoc(html);
 });
 
+/* ---- admin: teachers grouped under the subjects of the exams they uploaded (A-Z) ---- */
+async function teacherSubjectsView() {
+  const [ps, ex] = await Promise.all([all("profiles", "*", q => q.neq("role", "parent")), all("exams", "*", q => q.order("title"))]);
+  const byU = {};
+  ps.forEach(p => { const u = (p.offline_username || "").trim().toLowerCase(); if (u) byU[u] = p; });
+  const cmp = (a, b) => a.localeCompare(b, undefined, { sensitivity: "base", numeric: true });
+  const groups = {}, used = new Set();
+  ex.forEach(e => {
+    const u = (e.teacher_username || "").trim(), p = byU[u.toLowerCase()], k = subjKey(e.subject);
+    if (p) used.add(p.id);
+    const g = groups[k] = groups[k] || { name: subjName(e.subject), t: {} };
+    const tk = p ? "p" + p.id : "u" + u.toLowerCase();
+    const t = g.t[tk] = g.t[tk] || { name: (p && p.full_name) || u || "Unknown", user: u, status: p ? p.status : "not registered", exams: [], classes: new Set() };
+    t.exams.push(e);
+    if ((e.target_class || "").trim()) t.classes.add(e.target_class.trim());
+  });
+  const list = Object.entries(groups).map(([k, g]) => ({
+    k, name: k && g.name === g.name.toLowerCase() ? g.name.replace(/\b\w/g, c => c.toUpperCase()) : g.name,
+    teachers: Object.values(g.t).sort((a, b) => cmp(a.name, b.name))
+  })).sort((a, b) => (a.k === "") - (b.k === "") || cmp(a.name, b.name));
+  const idle = ps.filter(p => p.role === "teacher" && !used.has(p.id)).sort((a, b) => cmp(a.full_name || "", b.full_name || ""));
+  const nT = new Set([...used, ...list.flatMap(g => g.teachers.filter(t => t.status === "not registered").map(t => "u" + t.user))]).size + idle.length;
+  const badge = st => st === "approved" ? `<span class="badge ok">Approved</span>` : st === "pending" ? `<span class="badge warn">Pending</span>` : st === "not registered" ? `<span class="badge warn" title="Exams were uploaded under this username, but nobody has registered it online">Not registered online</span>` : `<span class="badge bad">${esc(st)}</span>`;
+  const find = (...x) => esc(x.join(" ").toLowerCase());
+  app.innerHTML = `<style>.jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.examchips{display:flex;flex-wrap:wrap;gap:6px}.examchips a{text-decoration:none}.subjhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.subjhead h2{margin:0;font-size:1.15rem}</style>
+  <div class="pagehead"><div><h1>Teachers by subject</h1><p>Teachers are grouped under the subjects of the exams they uploaded, in alphabetical order. A teacher who set exams in more than one subject appears under each.</p></div></div>
+  ${list.length || idle.length ? `<div class="pbar"><button class="btn primary" id="pts">Print this list</button></div>
+  <div class="card"><input type="search" id="tfilter" placeholder="Find a teacher, username or subject" autocomplete="off" style="margin:0 0 8px"><span class="muted" id="tcount">${nT} teacher${nT === 1 ? "" : "s"} · ${list.length} subject${list.length === 1 ? "" : "s"}</span></div>
+  <div class="jump" id="jump">${list.map((g, i) => `<button type="button" class="btn sm" data-for="subj-${i}">${esc(g.name)} · ${g.teachers.length}</button>`).join("")}${idle.length ? `<button type="button" class="btn sm" data-for="subj-none">No exams yet · ${idle.length}</button>` : ""}</div>
+  ${list.map((g, i) => `<div class="card subj scroll" id="subj-${i}"><div class="subjhead"><h2>${esc(g.name)}</h2><span class="badge teal">${g.teachers.length} teacher${g.teachers.length === 1 ? "" : "s"}</span></div>
+    <table><tr><th>Teacher</th><th>Username</th><th>Status</th><th>Exams in this subject</th><th>Classes</th></tr>${g.teachers.map(t => `<tr class="trow" data-find="${find(t.name, t.user, g.name)}"><td><b>${esc(t.name)}</b></td><td>${esc(t.user)}</td><td>${badge(t.status)}</td><td><div class="examchips">${t.exams.map(e => `<a class="badge" href="#/exam/${e.id}">${esc(e.title)}</a>`).join("")}</div></td><td>${esc([...t.classes].sort(cmp).join(", ") || "All classes")}</td></tr>`).join("")}</table></div>`).join("")}
+  ${idle.length ? `<div class="card subj scroll" id="subj-none"><div class="subjhead"><h2>No exams yet</h2><span class="badge teal">${idle.length} teacher${idle.length === 1 ? "" : "s"}</span></div>
+    <table><tr><th>Teacher</th><th>Username</th><th>Status</th></tr>${idle.map(p => `<tr class="trow" data-find="${find(p.full_name, p.offline_username)}"><td><b>${esc(p.full_name)}</b></td><td>${esc(p.offline_username)}</td><td>${badge(p.status)}</td></tr>`).join("")}</table></div>` : ""}
+  <p class="muted" id="tnone" style="display:none">No teacher or subject matches your search.</p>` : `<div class="card"><p class="muted">There are no teachers or exams yet.</p></div>`}`;
+  if (!list.length && !idle.length) return;
+  app.querySelectorAll("#jump [data-for]").forEach(b => b.onclick = () => document.getElementById(b.dataset.for).scrollIntoView({ behavior: "smooth", block: "start" }));
+  document.getElementById("tfilter").oninput = ev => {
+    const t = ev.target.value.trim().toLowerCase(); let shown = 0;
+    app.querySelectorAll(".trow").forEach(r => { r.style.display = !t || r.dataset.find.includes(t) ? "" : "none"; });
+    app.querySelectorAll(".subj").forEach(sec => {
+      const n = [...sec.querySelectorAll(".trow")].filter(r => r.style.display !== "none").length;
+      sec.style.display = n ? "" : "none"; shown += n;
+      const j = app.querySelector(`#jump [data-for="${sec.id}"]`); if (j) j.style.display = n ? "" : "none";
+    });
+    document.getElementById("tnone").style.display = shown ? "none" : "";
+  };
+  document.getElementById("pts").onclick = () => printDoc(pHead("Teachers by subject", "Teachers grouped by subject", [nT + " teacher(s)", list.length + " subject(s)"]) +
+    `<table><thead><tr><th>Subject</th><th>Teacher</th><th>Username</th><th>Exams</th><th>Classes</th></tr></thead><tbody>` +
+    list.map(g => g.teachers.map((t, i) => `<tr><td>${i ? "" : "<b>" + esc(g.name) + "</b>"}</td><td>${esc(t.name)}</td><td>${esc(t.user)}</td><td>${esc(t.exams.map(e => e.title).join(", "))}</td><td>${esc([...t.classes].sort(cmp).join(", ") || "All classes")}</td></tr>`).join("")).join("") +
+    idle.map((p, i) => `<tr><td>${i ? "" : "<b>No exams yet</b>"}</td><td>${esc(p.full_name)}</td><td>${esc(p.offline_username)}</td><td></td><td></td></tr>`).join("") + `</tbody></table>`);
+}
 /* ---- subjects: group every exam by subject ---- */
 async function loadSubjects() {
   const ex = await all("exams", "*", q => q.order("id", { ascending: false }));
