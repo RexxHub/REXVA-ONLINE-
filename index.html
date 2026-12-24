@@ -40,6 +40,7 @@ const EYE1 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const EYE0 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
 const FOOT = `<footer class="sitefooter"><div class="inner"><span class="fbrand"><img class="logo" src="brand/logo.png" alt="" width="22" height="22">Rexx<em>Hub</em></span><span class="fmeta">Exams Offline, Results Online &middot; &copy; ${new Date().getFullYear()} REXVA CBT &middot; V1.4.0</span></div></footer>`;
 const REL = ["Mother", "Father", "Guardian", "Other"].map(r => `<option>${r}</option>`).join("");
+const VISITOR_SUBJECTS = ["Mathematics", "English Language", "Basic Science", "Basic Technology", "Social Studies", "Civic Education", "Computer Studies", "Agricultural Science", "Business Studies", "Home Economics", "Physical and Health Education", "French", "Yoruba", "Igbo", "Hausa", "Biology", "Chemistry", "Physics", "Economics", "Government", "Literature in English", "Commerce", "Financial Accounting", "Geography", "Further Mathematics", "Christian Religious Studies", "Islamic Religious Studies", "Visual Arts", "Music"];
 const normId = s => String(s || "").toLowerCase().replace(/[\s-]/g, "");
 const okPw = p => p.length >= 10 && /[a-z]/i.test(p) && /\d/.test(p);
 const pg = (t, p) => `<div class="pagehead"><div><h1>${t}</h1><p>${p}</p></div></div>`;
@@ -86,7 +87,8 @@ function nav() {
     links = a("/", me.role === "admin" ? "Dashboard" : "Exams", homeOn);
     if (me.role === "admin") links += a("/exams", "All exams", h === "/exams" || h.startsWith("/exam"));
     links += a("/subjects", "Subjects", h.startsWith("/subject"));
-    if (me.role === "admin") links += a("/parents", "Parents", h === "/parents") + a("/upload", "Upload results", h === "/upload") + a("/teachers", "Teachers", h === "/teachers") + a("/teacher-subjects", "Teachers by subject", h === "/teacher-subjects");
+    if (me.role === "teacher") links += a("/visitor-questions", "Visitor questions", h === "/visitor-questions");
+    if (me.role === "admin") links += a("/parents", "Parents", h === "/parents") + a("/upload", "Upload results", h === "/upload") + a("/teachers", "Teachers", h === "/teachers") + a("/teacher-subjects", "Teachers by subject", h === "/teacher-subjects") + a("/visitor-bank", "Visitor question bank", h === "/visitor-bank");
   }
   n.innerHTML = links;
   const initials = String(me.full_name || "R").trim().charAt(0).toUpperCase() || "R";
@@ -101,7 +103,7 @@ function nav() {
   <div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="username" autofocus required placeholder="you@example.com"></div>
   <div class="field"><label for="pw">Password</label>${pwBox("pw", "current-password")}</div>
   <label class="check"><input type="checkbox" id="keep"> Keep me signed in on this device</label>
-  <button class="btn primary block" type="submit">Sign In</button></form>
+  <div class="login-actions"><button class="btn primary" type="submit">Sign In</button><a class="btn" href="#/visitor-exam">Visitor Exam</a></div></form>
   <p class="small muted" style="margin:18px 0 0;text-align:center"><a href="#" id="fg">Forgot password?</a><br>No account yet? <a href="#/register">Sign Up</a></p></div>`, "loginpage");
   say(m, ok);
   const em = document.getElementById("em");
@@ -184,6 +186,7 @@ async function route() {
   if (!session) me = null; else if (!me) await loadMe();
   nav();
   const h = location.hash.slice(1) || "/";
+  if (h === "/visitor-exam") return visitorExamView();
   if (h === "/password") {
     if (!session) {
       history.replaceState(null, "", location.pathname);
@@ -200,6 +203,8 @@ async function route() {
   try {
     if (me.role === "parent") return p[1] === "review" ? await reviewView(+p[2], decodeURIComponent(p[3] || "")) : await parentHome();
     if (h === '/exams' && me.role === 'admin') return await examsView(false);
+    if (h === "/visitor-bank" && me.role === "admin") return await visitorBankAdminView();
+    if (h === "/visitor-questions" && me.role === "teacher") return await visitorQuestionsView();
     if (h === "/parents" && me.role === "admin") return await parentsView();
     if (h === "/upload" && me.role === "admin") return await uploadView();
     if (h === "/teachers" && me.role === "admin") return await teachersView();
@@ -210,6 +215,88 @@ async function route() {
     if (p[1] === "exam") return await examView(+p[2], p[3] || "results");
     return await examsView(me.role === "admin");
   } catch (e) { app.innerHTML = `<div class="card"><b>Something went wrong.</b> ${esc(e.message)}</div>`; }
+}
+
+async function visitorExamView() {
+  authPage(`<div class="authcard wide visitor-card"><div class="brand"><img class="logo" src="brand/logo.png" alt="" width="36" height="36"><em>REXVA CBT</em></div>
+  <h1>Visitor Exam</h1><p class="tag">Generate original exam-class practice questions for JSS3 and SS3.</p>
+  <form id="visitorExamForm"><div class="cols2">
+  <div class="field"><label for="visitorLevel">Exam class</label><select id="visitorLevel"><option>JSS3</option><option>SS3</option></select></div>
+  <div class="field"><label for="visitorSubject">Subject</label><select id="visitorSubject" required disabled><option value="" selected>Loading assigned subjects...</option></select></div></div>
+  <div class="field"><label for="visitorCount">Number of questions</label><select id="visitorCount"><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option></select></div>
+  <div id="visitorExamMessage" role="status" aria-live="polite"></div><button class="btn primary block" type="submit" disabled>Generate Practice Exam</button></form>
+  <div id="visitorExamOutput"></div><p class="small muted" style="margin:18px 0 0;text-align:center"><a href="#/">Back to Sign In</a></p></div>`, "loginpage");
+  const form = document.getElementById("visitorExamForm"), button = form.querySelector('button[type="submit"]');
+  const message = document.getElementById("visitorExamMessage"), levelSelect = document.getElementById("visitorLevel");
+  const subjectSelect = document.getElementById("visitorSubject");
+  const { data: offerings, error: offeringsError } = await sb.rpc("get_public_visitor_subjects");
+  if (offeringsError || !Array.isArray(offerings)) {
+    console.error("Could not load visitor exam subjects:", offeringsError);
+    message.className = "flash error"; message.textContent = "We couldn't load available subjects. Please try again later.";
+  } else {
+    const updateSubjects = () => {
+      const available = offerings.filter(o => o.level === levelSelect.value).sort((a, b) => a.subject.localeCompare(b.subject));
+      subjectSelect.innerHTML = `<option value="" disabled selected>Select a subject</option>` + available.map(o => `<option value="${esc(o.subject)}">${esc(o.subject)}</option>`).join("");
+      subjectSelect.disabled = available.length === 0;
+      button.disabled = available.length === 0;
+      message.className = available.length ? "" : "flash info";
+      message.textContent = available.length ? "" : "No teacher is assigned to visitor subjects for this class yet.";
+    };
+    levelSelect.onchange = updateSubjects;
+    updateSubjects();
+  }
+  form.onsubmit = async e => {
+    e.preventDefault();
+    button.disabled = true; button.textContent = "Generating questions...";
+    message.className = "flash info"; message.textContent = "Creating your practice exam. This may take a few seconds.";
+    try {
+      const { data, error } = await sb.functions.invoke("generate-visitor-exam", { body: {
+        level: document.getElementById("visitorLevel").value,
+        subject: document.getElementById("visitorSubject").value,
+        count: Number(document.getElementById("visitorCount").value)
+      }});
+      if (error) {
+        console.error("Visitor exam generation failed:", error);
+        message.className = "flash error";
+        message.textContent = error.context?.status === 429
+          ? "This network has reached today's visitor exam limit. Please try again tomorrow."
+          : error.context?.status === 400
+            ? "This class and subject are not currently assigned to an approved teacher."
+            : "We couldn't generate an exam right now. Please try again later.";
+        return;
+      }
+      if (!data || !Array.isArray(data.questions) || !data.examId) throw new Error("The generated exam response was incomplete.");
+      message.className = "flash success"; message.textContent = "Your exam has been generated and saved.";
+      renderVisitorExam(data.questions, data.level, data.subject);
+    } catch (error) {
+      console.error("Visitor exam generation failed:", error);
+      message.className = "flash error"; message.textContent = "We couldn't generate an exam right now. Please try again later.";
+    } finally {
+      button.disabled = subjectSelect.disabled; button.textContent = "Generate Practice Exam";
+    }
+  };
+}
+function renderVisitorExam(questions, level, subject) {
+  const output = document.getElementById("visitorExamOutput");
+  output.innerHTML = `<section class="visitor-exam"><h2>${esc(level)} ${esc(subject)} Practice Exam</h2>
+    <form id="visitorAttemptForm">${questions.map((q, i) => `<fieldset class="visitor-question"><legend>${i + 1}. ${esc(q.prompt)}</legend><span class="question-source">${q.source === "teacher" ? "Teacher-approved" : "AI-generated"}</span>
+    ${["A", "B", "C", "D"].map(k => `<label><input type="radio" name="q${i}" value="${k}"> <b>${k}.</b> ${esc(q.choices[k])}</label>`).join("")}
+    </fieldset>`).join("")}<button class="btn primary block" type="submit">Submit Answers</button></form></section>`;
+  const form = document.getElementById("visitorAttemptForm");
+  form.onsubmit = e => {
+    e.preventDefault();
+    if (form.dataset.submitted) return;
+    form.dataset.submitted = "true";
+    const answers = new FormData(form), score = questions.reduce((n, q, i) => n + (answers.get(`q${i}`) === q.answer ? 1 : 0), 0);
+    const result = document.createElement("section");
+    result.className = "visitor-result";
+    result.innerHTML = `<h2>Your score: ${score} / ${questions.length}</h2>${questions.map((q, i) => {
+      const selected = answers.get(`q${i}`), correct = selected === q.answer;
+      return `<div class="visitor-explanation"><b>${i + 1}. ${correct ? "Correct" : "Review"} - Answer: ${esc(q.answer)}</b><p>${esc(q.explanation)}</p></div>`;
+    }).join("")}`;
+    output.append(result);
+    form.querySelectorAll("input,button").forEach(el => { el.disabled = true; });
+  };
 }
 
 /* ================= PARENT PORTAL (read-only) ================= */
@@ -396,6 +483,90 @@ async function teachersView() {
     const { error } = await sb.from("profiles").update({ status: b.dataset.s, offline_username: u }).eq("id", b.dataset.id);
     if (error) alert(error.message); else teachersView();
   });
+}
+async function visitorBankAdminView(notice = "", success = false) {
+  const [profiles, assignments, questions] = await Promise.all([
+    all("profiles", "*", q => q.eq("role", "teacher").eq("status", "approved").order("full_name")),
+    all("visitor_subject_assignments", "*", q => q.order("level").order("subject")),
+    all("visitor_question_bank", "*", q => q.order("created_at", { ascending: false }))
+  ]);
+  const teachers = Object.fromEntries(profiles.map(p => [p.id, p]));
+  const badge = status => `<span class="badge ${status === "approved" ? "ok" : status === "pending" ? "warn" : "bad"}">${esc(status)}</span>`;
+  app.innerHTML = pg("Visitor question bank", "Assign approved teachers to JSS3 or SS3 subjects, then review their uploads before visitors can use them.") +
+    `<div id="visitorAdminNotice" role="status"></div>
+    <div class="card"><h2>Assign a teacher</h2>${profiles.length ? `<form id="visitorAssignmentForm"><div class="cols3">
+      <div class="field"><label for="assignLevel">Class</label><select id="assignLevel"><option>JSS3</option><option>SS3</option></select></div>
+      <div class="field"><label for="assignSubject">Subject</label><select id="assignSubject">${VISITOR_SUBJECTS.map(s => `<option>${esc(s)}</option>`).join("")}</select></div>
+      <div class="field"><label for="assignTeacher">Approved teacher</label><select id="assignTeacher">${profiles.map(p => `<option value="${esc(p.id)}">${esc(p.full_name)} (${esc(p.offline_username)})</option>`).join("")}</select></div>
+    </div><button class="btn primary" type="submit">Assign subject</button></form>` : `<p class="muted">Approve a teacher account before assigning visitor subjects.</p>`}
+    ${assignments.length ? `<h3>Current assignments</h3><div class="tablewrap"><table><tr><th>Class</th><th>Subject</th><th>Teacher</th><th></th></tr>${assignments.map(a => `<tr><td>${esc(a.level)}</td><td>${esc(a.subject)}</td><td>${esc(teachers[a.teacher_id]?.full_name || "Teacher account unavailable")}</td><td><button class="btn sm danger" data-assignment-remove="${a.id}">Remove</button></td></tr>`).join("")}</table></div>` : `<p class="muted">No visitor subjects have been assigned yet.</p>`}</div>
+    <div class="card"><h2>Uploaded questions (${questions.length})</h2>${questions.length ? `<div class="tablewrap"><table><tr><th>Class / subject</th><th>Teacher</th><th>Question and answer</th><th>Status</th><th>Review</th></tr>${questions.map(q => `<tr><td>${esc(q.level)}<br>${esc(q.subject)}</td><td>${esc(teachers[q.teacher_id]?.full_name || "Teacher account unavailable")}</td><td>${esc(q.prompt)}<br><span class="muted small">A: ${esc(q.choices.A)} · B: ${esc(q.choices.B)} · C: ${esc(q.choices.C)} · D: ${esc(q.choices.D)}<br>Answer: ${esc(q.answer)} · ${esc(q.explanation)}</span></td><td>${badge(q.status)}</td><td>${q.status === "pending" ? `<button class="btn sm primary" data-review="approved" data-question="${q.id}">Approve</button> <button class="btn sm danger" data-review="rejected" data-question="${q.id}">Reject</button>` : ""}</td></tr>`).join("")}</table></div>` : `<p class="muted">Teachers' uploads will appear here for review.</p>`}</div>`;
+  if (notice) {
+    const n = document.getElementById("visitorAdminNotice");
+    n.className = "flash " + (success ? "success" : "error"); n.textContent = notice;
+  }
+  const assignmentForm = document.getElementById("visitorAssignmentForm");
+  if (assignmentForm) assignmentForm.onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.from("visitor_subject_assignments").insert({
+      teacher_id: document.getElementById("assignTeacher").value,
+      level: document.getElementById("assignLevel").value,
+      subject: document.getElementById("assignSubject").value
+    });
+    await visitorBankAdminView(error ? error.message : "Teacher assigned.", !error);
+  };
+  app.querySelectorAll("[data-assignment-remove]").forEach(b => b.onclick = async () => {
+    const { error } = await sb.from("visitor_subject_assignments").delete().eq("id", +b.dataset.assignmentRemove);
+    await visitorBankAdminView(error ? error.message : "Assignment removed.", !error);
+  });
+  app.querySelectorAll("[data-review]").forEach(b => b.onclick = async () => {
+    const { error } = await sb.from("visitor_question_bank").update({
+      status: b.dataset.review, reviewed_by: me.id, reviewed_at: new Date().toISOString()
+    }).eq("id", +b.dataset.question);
+    await visitorBankAdminView(error ? error.message : `Question ${b.dataset.review}.`, !error);
+  });
+}
+async function visitorQuestionsView(notice = "", success = false) {
+  const [assignments, questions] = await Promise.all([
+    all("visitor_subject_assignments", "*", q => q.eq("teacher_id", me.id).order("level").order("subject")),
+    all("visitor_question_bank", "*", q => q.eq("teacher_id", me.id).order("created_at", { ascending: false }))
+  ]);
+  const assignmentById = Object.fromEntries(assignments.map(a => [a.id, a]));
+  const statusBadge = s => `<span class="badge ${s === "approved" ? "ok" : s === "pending" ? "warn" : "bad"}">${esc(s)}</span>`;
+  app.innerHTML = pg("Upload visitor questions", "Submit original multiple-choice questions for the JSS3 or SS3 subject assigned to you. An admin must approve each question before visitors can see it.") +
+    `<div id="visitorTeacherNotice" role="status"></div>${assignments.length ? `<div class="card"><h2>Submit a question</h2>
+    <p class="muted small">Upload questions you created or are permitted to use. Admin review is required before visitors can see them.</p>
+    <form id="visitorQuestionForm"><div class="field"><label for="questionAssignment">Assigned class and subject</label><select id="questionAssignment">${assignments.map(a => `<option value="${a.id}">${esc(a.level)} · ${esc(a.subject)}</option>`).join("")}</select></div>
+    <div class="field"><label for="questionPrompt">Question</label><textarea id="questionPrompt" required maxlength="1200" rows="3"></textarea></div>
+    <div class="cols2"><div class="field"><label for="questionA">Option A</label><input id="questionA" type="text" required maxlength="500"></div><div class="field"><label for="questionB">Option B</label><input id="questionB" type="text" required maxlength="500"></div>
+    <div class="field"><label for="questionC">Option C</label><input id="questionC" type="text" required maxlength="500"></div><div class="field"><label for="questionD">Option D</label><input id="questionD" type="text" required maxlength="500"></div></div>
+    <div class="cols2"><div class="field"><label for="questionAnswer">Correct answer</label><select id="questionAnswer"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+    <div class="field"><label for="questionExplanation">Explanation</label><textarea id="questionExplanation" required maxlength="1200" rows="2"></textarea></div></div>
+    <button class="btn primary" type="submit">Submit for review</button></form></div>` : `<div class="card"><p class="muted">No JSS3 or SS3 visitor subjects are assigned to your account yet. Ask an admin to assign your subjects.</p></div>`}
+    <div class="card"><h2>Your uploads (${questions.length})</h2>${questions.length ? `<div class="tablewrap"><table><tr><th>Class / subject</th><th>Question</th><th>Status</th><th>Submitted</th></tr>${questions.map(q => `<tr><td>${esc(q.level)}<br>${esc(q.subject)}</td><td>${esc(q.prompt)}</td><td>${statusBadge(q.status)}</td><td>${esc(fdt(q.created_at))}</td></tr>`).join("")}</table></div>` : `<p class="muted">Your submitted questions will appear here.</p>`}</div>`;
+  if (notice) {
+    const n = document.getElementById("visitorTeacherNotice");
+    n.className = "flash " + (success ? "success" : "error"); n.textContent = notice;
+  }
+  const form = document.getElementById("visitorQuestionForm");
+  if (form) form.onsubmit = async e => {
+    e.preventDefault();
+    const assignment = assignmentById[document.getElementById("questionAssignment").value];
+    if (!assignment) return visitorQuestionsView("Choose one of your assigned subjects.");
+    const { error } = await sb.from("visitor_question_bank").insert({
+      teacher_id: me.id, level: assignment.level, subject: assignment.subject,
+      prompt: document.getElementById("questionPrompt").value.trim(),
+      choices: {
+        A: document.getElementById("questionA").value.trim(),
+        B: document.getElementById("questionB").value.trim(),
+        C: document.getElementById("questionC").value.trim(),
+        D: document.getElementById("questionD").value.trim()
+      },
+      answer: document.getElementById("questionAnswer").value,
+      explanation: document.getElementById("questionExplanation").value.trim()
+    });
+    await visitorQuestionsView(error ? error.message : "Question submitted for admin review.", !error);
+  };
 }
 /* ================= PRINTING (every teacher, every subject) ================= */
 const subjKey = s => (s || "").trim().toLowerCase();
