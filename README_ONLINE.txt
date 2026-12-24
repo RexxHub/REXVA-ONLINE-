@@ -11,15 +11,6 @@ SETUP (existing Supabase project)
     Admin > Sync online > Sync key. Project URL = your Supabase URL; Anon key = the publishable key in index.html.
     After that, "Sync now" makes results visible to teachers and approved parents straight away.
     If the exam app is ever reinstalled, sync stops with a message; run: delete from settings where key='install_id';
- 1c. VISITOR EXAMS: run visitor_exam_generator.sql once. Install the Supabase CLI, set the OpenAI key as a
-    Supabase Function secret (never in index.html or Git): supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_KEY
-    Then deploy: supabase functions deploy generate-visitor-exam --no-verify-jwt
-    The public generator uses gpt-4o-mini for JSS3 and SS3 only, allows 3 generated exams per IP per UTC day,
-    and keeps generated exam sets in the database for 30 days. It creates original practice questions, not
-    copied WAEC papers.
-    Admins assign approved teachers to a class and subject in "Visitor question bank". Teachers submit
-    questions from "Visitor questions"; an admin approves them. Visitors get approved teacher questions
-    first, with AI filling any shortfall. This upload path is separate from the offline results sync function.
  2. Supabase > Authentication > URL Configuration: set Site URL to your hosted page and add it under
     Redirect URLs (needed for e-mail confirmation and "Forgot password").
  3. Authentication > Providers > Email: keep "Confirm email" ON; set minimum password length to 10.

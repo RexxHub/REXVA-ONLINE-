@@ -1,20 +1,6 @@
 /* Online edition extras. Everything else (dark theme, login, Poppins) is style.css copied unchanged from the offline app. */
 body.authmode .topbar, body.authmode .mainfoot { display: none; }
 body.authmode main { max-width: none; padding: 0; }
-.login-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.login-actions .btn { width: 100%; }
-.visitor-card h1 { margin: 22px 0 8px; }
-.visitor-card .flash { margin: 18px 0; }
-.visitor-card > .brand { margin-bottom: 12px; }
-.visitor-exam { margin-top: 24px; }
-.visitor-question { min-width: 0; margin: 0 0 16px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
-.visitor-question legend { padding: 0 6px; font-weight: 600; }
-.question-source { display: block; margin: 4px 0 8px; color: var(--muted); font-size: .78rem; }
-.visitor-question label { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; font-weight: 400; }
-.visitor-question input { flex: none; margin-top: 5px; }
-.visitor-result { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); }
-.visitor-explanation { padding: 10px 0; border-bottom: 1px solid var(--line); }
-.visitor-explanation p { margin: 6px 0 0; color: var(--muted); }
 .fs { border: 0; padding: 0; margin: 0; min-width: 0; } .fs[hidden] { display: none; }
 .scroll { overflow-x: auto; }
 .ok { color: var(--ok); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
@@ -241,7 +227,6 @@ body.authmode main { max-width: none; padding: 0; }
   body:not(.examing) .symtab[aria-selected="true"] { background: #26232e; border-color: var(--accent); color: #c2bbcf; }
   body:not(.examing) .symbtn[aria-pressed="true"] { border-color: var(--accent); color: #c2bbcf; }
 }
-<<<<<<< HEAD
 /* ==========================================================
    Minimalist Flat Dark Login (Adopted from Reference Image)
    ========================================================== */
@@ -402,5 +387,3 @@ body.authmode main { max-width: none; padding: 0; }
     color: #7d7d7d;
   }
 }
-=======
->>>>>>> 4dcbbae41befea2762636f9096e89c10d7824987
