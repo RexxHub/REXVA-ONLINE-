@@ -93,46 +93,16 @@ function nav() {
   const roleLabel = me.role === "admin" ? "Admin" : me.role.charAt(0).toUpperCase() + me.role.slice(1);
   w.innerHTML = `<span class="avatar" aria-hidden="true">${esc(initials)}</span><span class="who-copy"><strong>${esc(me.full_name)}</strong><span class="role">${esc(roleLabel)}</span></span><span class="account-actions"><a href="#/password" class="linkbtn">Password settings</a><button class="linkbtn" id="out">Sign out</button></span>`;
   document.getElementById("out").onclick = () => signOut();
-}
-
-function loginView(msg, ok) {
+}function loginView(msg, ok) {
   const m = msg || notice; notice = "";
-  authPage(`
-    <div class="loginhead">
-      <img class="loginlogo" src="brand/logo.png" alt="REXVA CBT">
-      <h1 class="loginname">REXVA CBT</h1>
-      <span class="loginbadge">ONLINE</span>
-    </div>
-    <div class="authcard">
-      <div id="fm" role="alert"></div>
-      <form id="f">
-        <div class="field">
-          <select class="rolesel" id="role" aria-label="Who is signing in">
-            <option value="teacher">Teacher</option>
-            <option value="parent">Parent</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
-        <div class="field">
-          <input id="em" type="email" autocomplete="username" autofocus required placeholder="Email address">
-        </div>
-        <div class="field">
-          <div class="pwwrap">
-            <input id="pw" type="password" autocomplete="current-password" required placeholder="Password">
-            <button type="button" class="eye" data-eye="pw" aria-label="Show password">${EYE1}</button>
-          </div>
-        </div>
-        <div class="auth-links-row">
-          <a href="#" id="fg">Forgot password?</a>
-          <a href="#/register">Sign up</a>
-        </div>
-        <button class="btn primary block" type="submit">Sign in</button>
-        <label class="check auth-keep">
-          <input type="checkbox" id="keep"> Keep me signed in on this device
-        </label>
-      </form>
-    </div>
-  `, "loginpage");
+  authPage(`<div class="loginhead"><img class="loginlogo" src="brand/logo.png" alt="" width="108" height="108"><h1 class="loginname"><strong>REXVA CBT</strong></h1><p class="tag">Exams Offline, Results Online</p></div>
+  <div class="authcard"><div id="fm" role="alert"></div>
+  <form id="f"><div class="field"><select class="rolesel" id="role" aria-label="Who is signing in"><option value="teacher">Teacher</option><option value="parent">Parent</option><option value="admin">Admin</option></select></div>
+  <div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="username" autofocus required placeholder="you@example.com"></div>
+  <div class="field"><label for="pw">Password</label>${pwBox("pw", "current-password")}</div>
+  <label class="check"><input type="checkbox" id="keep"> Keep me signed in on this device</label>
+  <button class="btn primary block" type="submit">Sign In</button></form>
+  <p class="small muted" style="margin:18px 0 0;text-align:center"><a href="#" id="fg">Forgot password?</a><br>No account yet? <a href="#/register">Sign Up</a></p></div>`, "loginpage");
   say(m, ok);
   const em = document.getElementById("em");
   const fg = document.getElementById("fg");
@@ -169,87 +139,20 @@ function loginView(msg, ok) {
     last = Date.now(); route();
   };
 }
-
 function registerView() {
-  authPage(`
-    <div class="loginhead">
-      <img class="loginlogo" src="brand/logo.png" alt="REXVA CBT">
-      <h1 class="loginname">REXVA CBT</h1>
-      <span class="loginbadge">SIGN UP</span>
-    </div>
-    <div class="authcard wide">
-      <div id="fm" role="alert"></div>
-      <form id="f">
-        <div class="field">
-          <select class="rolesel" id="kind" aria-label="Account type">
-            <option value="parent">Parent</option>
-            <option value="teacher">Teacher</option>
-          </select>
-        </div>
-
-        <div class="cols2">
-          <div class="field">
-            <input type="text" id="fn" required maxlength="80" placeholder="Full name">
-          </div>
-          <div class="field">
-            <input type="email" id="em" required autocomplete="username" placeholder="Email address">
-          </div>
-        </div>
-
-        <fieldset id="gp" class="fs">
-          <div class="cols2">
-            <div class="field">
-              <input type="text" id="cid" required maxlength="40" autocomplete="off" placeholder="Child's Student ID (e.g. ASDTRD-QGSHGGG)">
-            </div>
-            <div class="field">
-              <input type="text" id="cnm" required maxlength="80" placeholder="Child's full name">
-            </div>
-          </div>
-          <div class="field">
-            <select class="rolesel" id="crel" aria-label="Relationship to child">${REL}</select>
-          </div>
-        </fieldset>
-
-        <fieldset id="gt" class="fs" hidden disabled>
-          <div class="field">
-            <input type="text" id="un" required maxlength="60" placeholder="Your username in the exam app">
-          </div>
-        </fieldset>
-
-        <div class="cols2">
-          <div class="field">
-            <div class="pwwrap">
-              <input id="pw" type="password" autocomplete="new-password" required placeholder="Password (10+ chars)">
-              <button type="button" class="eye" data-eye="pw" aria-label="Show password">${EYE1}</button>
-            </div>
-          </div>
-          <div class="field">
-            <div class="pwwrap">
-              <input id="pw2" type="password" autocomplete="new-password" required placeholder="Confirm password">
-              <button type="button" class="eye" data-eye="pw2" aria-label="Show password">${EYE1}</button>
-            </div>
-          </div>
-        </div>
-
-        <p class="auth-consent">
-          Teachers require admin approval. Parents see results once the school confirms the child link. Password needs 10+ characters with letters and numbers.
-        </p>
-
-        <button class="btn primary block" type="submit">Sign up</button>
-      </form>
-
-      <div class="auth-links-row" style="justify-content:center;margin-top:20px;margin-bottom:0;">
-        <a href="#/">Already have an account? Sign in</a>
-      </div>
-    </div>
-  `, "loginpage registerpage");
-
+  authPage(`<div class="authcard wide"><div class="brand"><img class="logo" src="brand/logo.png" alt="" width="36" height="36"><em>REXVA CBT</em></div>
+  <p class="tag">Create a teacher or parent account. Teachers are approved by the school admin. A parent sees results only after the school confirms the child link.</p>
+  <div id="fm" role="alert"></div>
+  <form id="f"><div class="field"><select class="rolesel" id="kind"><option value="parent">Parent</option><option value="teacher">Teacher</option></select></div>
+  <div class="cols2"><div class="field"><label>Full name</label><input type="text" id="fn" required maxlength="80"></div><div class="field"><label>Email</label><input type="email" id="em" required autocomplete="username"></div></div>
+  <fieldset id="gp" class="fs"><div class="cols2"><div class="field"><label>Child's Student ID</label><input type="text" id="cid" required maxlength="40" autocomplete="off" placeholder="e.g. ASDTRD-QGSHGGG"></div><div class="field"><label>Child's full name</label><input type="text" id="cnm" required maxlength="80"></div></div>
+  <div class="field"><label>You are the child's</label><select id="crel">${REL}</select></div></fieldset>
+  <fieldset id="gt" class="fs" hidden disabled><div class="field"><label>Your username in the exam app</label><input type="text" id="un" required maxlength="60"></div></fieldset>
+  <div class="cols2"><div class="field"><label>Password</label>${pwBox("pw", "new-password")}<div class="hint">At least 10 characters, letters and numbers.</div></div><div class="field"><label>Confirm password</label>${pwBox("pw2", "new-password")}</div></div>
+  <button class="btn primary block" type="submit">Sign Up</button></form>
+  <p class="small muted" style="margin:18px 0 0;text-align:center"><a href="#/">Back to Sign In Page</a></p></div>`, "");
   const $ = id => document.getElementById(id), kind = $("kind");
-  kind.onchange = () => {
-    const t = kind.value === "teacher";
-    $("gt").hidden = $("gt").disabled = !t;
-    $("gp").hidden = $("gp").disabled = t;
-  };
+  kind.onchange = () => { const t = kind.value === "teacher"; $("gt").hidden = $("gt").disabled = !t; $("gp").hidden = $("gp").disabled = t; };
   $("f").onsubmit = async e => {
     e.preventDefault();
     if (!okPw($("pw").value)) return say("Password must be at least 10 characters with letters and numbers.");
@@ -262,8 +165,6 @@ function registerView() {
     loginView(t ? "Account created. Confirm your email if asked, then sign in. The admin must approve you before you see results." : "Account created. Confirm your email if asked, then sign in. Results appear once the school confirms your child's link.", true);
   };
 }
-
-
 function passwordView() {
   app.innerHTML = `<div class="card" style="max-width:480px;margin:0 auto"><h1>Change password</h1><div id="fm" role="alert"></div><form id="f">
   <div class="field"><label>New password</label>${pwBox("n1", "new-password")}<div class="hint">At least 10 characters, letters and numbers.</div></div>
