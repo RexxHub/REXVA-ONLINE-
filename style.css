@@ -445,7 +445,7 @@ body.examing .sitefooter { display: none; }   /* nothing to distract students du
 @media print { .tbl, .modal.gate { display: none !important; } }
 
 /* ---------- live clock (every page) */
-.rexx-clock { display: flex; flex-direction: row; align-items: flex-end; line-height: 1.15; white-space: nowrap; color: #fff; }
+.rexx-clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; white-space: nowrap; color: #fff; }
 .rexx-clock .rc-time { font: 700 1.15rem ui-monospace, "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .rexx-clock .rc-date { font-size: .74rem; color: #aab3c9; }
 .rexx-clock.floating { position: fixed; top: 8px; right: 12px; z-index: 30; background: var(--ink); padding: 6px 12px; border-radius: 10px; }
@@ -499,3 +499,503 @@ body.examing .sitefooter { display: none; }   /* nothing to distract students du
 .eye:hover { color: var(--ink); }
 .eye:focus-visible { outline: 2px solid var(--accent); }
 .eye svg { width: 20px; height: 20px; }
+
+
+/* ==========================================================
+   TWO-COLUMN LAYOUT (sidebar + content)
+   Colours reuse the existing top bar palette. The exam pages (body.examing) and printing are not affected.
+   ========================================================== */
+body:not(.examing) .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); flex: 1 0 auto; width: 100%; min-height: 100vh; }
+.sidebar { background: #080b10; border-right: 1px solid #202733; color: #aeb8c7; display: flex; flex-direction: column; gap: 6px; padding: 18px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.sidebar .brand { padding: 2px 8px 14px; margin-bottom: 6px; border-bottom: 1px solid #202733; }
+.sidebar nav { display: flex; flex-direction: column; gap: 2px; flex: 1; flex-wrap: nowrap; }
+.sidebar nav a, .sidebar nav .navlock { display: block; padding: 10px 12px; border-radius: 8px; font-weight: 500; }
+.sidebar nav a { color: #aeb8c7; }
+.sidebar nav a:hover, .sidebar nav a.on { background: rgba(255,255,255,.08); color: #fff; text-decoration: none; }
+.sidebar nav a.on { box-shadow: inset 3px 0 0 var(--accent); }
+.sidebar .who { flex-direction: column; align-items: stretch; gap: 8px; border-top: 1px solid #202733; padding: 14px 8px 4px; margin-top: auto; }
+.sidebar .who .role { align-self: flex-start; }
+.sidebar .who .linkbtn { text-align: left; }
+.maincol { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+.maincol main { width: 100%; flex: 1 0 auto; }
+
+@media (max-width: 900px) {
+  body:not(.examing) .shell { display: block; min-height: 0; }
+  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border-right: 0; border-bottom: 1px solid #202733; overflow: visible; }
+  .sidebar .brand { border: 0; padding: 0; margin: 0; }
+  .sidebar nav { flex-direction: row; flex-wrap: wrap; flex: 1 1 100%; order: 3; }
+  .sidebar nav a, .sidebar nav .navlock { padding: 8px 12px; }
+  .sidebar .who { flex-direction: row; flex-wrap: wrap; align-items: center; border: 0; padding: 0; margin: 0 0 0 auto; }
+  .maincol { min-height: 0; display: block; }
+}
+@media print {
+  .shell { display: block !important; min-height: 0 !important; }
+  .sidebar { display: none !important; }
+  .maincol { display: block !important; min-height: 0 !important; }
+}
+
+/* the live clock: the time and the date each in their own tile, at the top of the sidebar */
+.sidebar .rexx-clock.split { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 0 0 8px; padding: 0; white-space: normal; }
+.rc-tile { border: 1px solid #202733; background: rgba(255,255,255,.04); border-radius: 10px; padding: 10px 14px; }
+.rc-timebox { display: flex; align-items: baseline; gap: 6px; color: #fff; line-height: 1; }
+.rc-hm { font-weight: 600; font-size: 1.75rem; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.rc-ss { font-weight: 500; font-size: .95rem; color: #aab3c9; font-variant-numeric: tabular-nums; min-width: 1.7em; }
+.rc-ap { font-weight: 600; font-size: .72rem; letter-spacing: .1em; color: var(--accent); margin-left: auto; }
+.rc-datebox { display: flex; flex-direction: column; gap: 4px; }
+.rc-wd { font-weight: 600; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.rc-dm { font-weight: 500; font-size: .92rem; color: #fff; }
+@media (max-width: 900px) {
+  .sidebar .rexx-clock.split { flex-direction: row; margin: 0 0 0 auto; gap: 6px; }
+  .rc-tile { padding: 6px 10px; }
+  .rc-hm { font-size: 1.15rem; }
+  .rc-ss, .rc-wd { display: none; }
+  .sidebar .rexx-clock ~ .who { margin-left: 10px; }
+}
+@media (max-width: 560px) { .rc-datebox { display: none; } }
+
+/* ===== exam search bar (teacher/admin/student lists and the published dashboard) ===== */
+.es-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 14px; }
+.es-bar .es-input { flex: 1 1 280px; min-width: 200px; }
+.es-bar select { width: auto; min-width: 140px; }
+.es-count { white-space: nowrap; }
+.es-hide { display: none !important; }
+@media print { .es-bar { display: none !important; } }
+/* the live clock: time and date, each in its own tile, at the top right of the page */
+.clockbar { display: flex; justify-content: flex-end; max-width: 1120px; width: 100%; margin: 0 auto; padding: 14px 20px 0; }
+.clockbar + main { padding-top: 14px; }
+.clockbar .rexx-clock.split { display: flex; flex-direction: row; align-items: stretch; gap: 10px; margin: 0; padding: 0; white-space: normal; }
+.rc-tile { border: 1px solid var(--line, #202733); background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 14px; }
+.rc-timebox { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; column-gap: 6px; align-items: baseline; align-content: center; color: #fff; line-height: 1; }
+.rc-hm { font-weight: 600; font-size: 1.5rem; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.rc-ss { font-weight: 500; font-size: .9rem; color: #aab3c9; font-variant-numeric: tabular-nums; min-width: 1.7em; }
+.rc-ap { font-weight: 600; font-size: .72rem; letter-spacing: .1em; color: var(--accent); margin-left: 2px; }
+.rc-datebox { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.rc-wd { font-weight: 600; font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); line-height: 1; }
+.rc-dm { font-weight: 500; font-size: .9rem; color: #fff; line-height: 1.1; }
+@media (max-width: 900px) {
+  .clockbar { padding: 10px 14px 0; }
+  .rc-tile { padding: 6px 10px; }
+  .rc-hm { font-size: 1.2rem; }
+  .rc-ss { display: none; }
+}
+@media print { .clockbar { display: none !important; } }
+/* ==========================================================
+   Minimalist Flat Dark Login (REXVA CBT)
+   ========================================================== */
+body.authmode {
+  background: #141414 !important;
+  color: #ffffff;
+  margin: 0;
+  min-height: 100vh;
+}
+
+body.authmode .authwrap.loginpage {
+  min-height: 100vh;
+  width: 100%;
+  background: #141414 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px 88px;
+  position: relative;
+  box-sizing: border-box;
+}
+
+body.authmode .loginhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 32px;
+}
+
+body.authmode .loginhead .loginlogo {
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  object-fit: contain;
+}
+
+body.authmode .loginhead .loginname {
+  color: #ffffff !important;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin: 0;
+}
+
+body.authmode .loginhead .loginbadge {
+  background: #ffffff;
+  color: #141414;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.authmode .loginpage .authcard {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+body.authmode .registerpage .authcard.wide {
+  max-width: 480px;
+}
+
+body.authmode .registerpage .cols2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 540px) {
+  body.authmode .registerpage .cols2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+body.authmode .loginpage .field {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+body.authmode .loginpage .field[hidden] {
+  display: none !important;
+}
+
+body.authmode .loginpage .pwwrap {
+  position: relative;
+  width: 100%;
+}
+
+body.authmode .loginpage input[type="email"],
+body.authmode .loginpage input[type="text"],
+body.authmode .loginpage input[type="password"],
+body.authmode .loginpage .rolesel {
+  display: block;
+  width: 100% !important;
+  height: 48px;
+  background-color: #1f1f1f !important;
+  border: 1px solid #333333 !important;
+  border-radius: 10px !important;
+  padding: 0 16px;
+  color: #ffffff !important;
+  font-size: 0.92rem;
+  box-sizing: border-box;
+}
+
+body.authmode .loginpage input:-webkit-autofill,
+body.authmode .loginpage input:-webkit-autofill:hover,
+body.authmode .loginpage input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #1f1f1f inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+body.authmode .loginpage .rolesel {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #c4ccd8 50%),
+                    linear-gradient(135deg, #c4ccd8 50%, transparent 50%);
+  background-position: calc(100% - 20px) 21px, calc(100% - 15px) 21px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+body.authmode .loginpage .rolesel option {
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+body.authmode .loginpage .pwwrap input {
+  padding-right: 46px;
+}
+
+body.authmode .loginpage .eye {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #9e9e9e;
+  cursor: pointer;
+}
+
+body.authmode .loginpage .eye:hover {
+  color: #ffffff;
+}
+
+body.authmode .loginpage .eye svg {
+  width: 19px;
+  height: 19px;
+}
+
+body.authmode .loginpage input::placeholder {
+  color: #7d7d7d;
+}
+
+body.authmode .loginpage input:focus,
+body.authmode .loginpage .rolesel:focus {
+  outline: none !important;
+  border-color: #666666 !important;
+}
+
+body.authmode .auth-consent {
+  font-size: 0.78rem;
+  color: #9e9e9e;
+  line-height: 1.5;
+  margin: 2px 0 16px;
+}
+
+body.authmode .auth-links-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+  margin: 4px 0 18px;
+}
+
+body.authmode .auth-links-row .role-hint {
+  color: #9e9e9e;
+}
+
+body.authmode .auth-links-row a {
+  color: #e2e2e2;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+body.authmode .auth-links-row a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+body.authmode .loginpage .btn.primary.block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  height: 48px;
+  background: #ffffff !important;
+  border: 1px solid #ffffff !important;
+  color: #141414 !important;
+  border-radius: 12px !important;
+  font-size: 0.96rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.authmode .loginpage .btn.primary.block:hover {
+  background: #eaeaea !important;
+  transform: none;
+}
+
+body.authmode .authfoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+body.authmode .authfoot .sitefooter {
+  background: transparent !important;
+  border-top: 0 !important;
+  color: #7d7d7d;
+  padding: 16px 20px;
+}
+
+body.authmode .authfoot .sitefooter .inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 1120px;
+  margin: 0 auto;
+  font-size: 0.82rem;
+}
+
+body.authmode .authfoot .fbrand {
+  color: #d1d5db;
+  font-weight: 700;
+}
+
+body.authmode .authfoot .fbrand em {
+  color: #e8a24a;
+  font-style: normal;
+
+}
+/* =========================================
+   Footer Base Styles (Dark Split Layout)
+   ========================================= */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 15%;
+  margin-top: auto;
+  background-color: #141414;
+  color: #e2e8f0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.85rem;
+}
+
+/* Dashboard Sidebar Offset & Theme Alignment */
+@media screen {
+  body:not(.examing):not(.authmode) .app-footer {
+    width: calc(100% - var(--sidebar-width));
+    margin-left: var(--sidebar-width);
+    padding-inline: clamp(24px, 2.1vw, 40px);
+    background-color: var(--card, #151b23);
+    border-top: 1px solid var(--line, #293241);
+  }
+
+  body.authmode .app-footer {
+    width: 100%;
+    margin-left: 0;
+    background-color: transparent;
+  }
+}
+
+/* Left Side: Logo & Copyright */
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-logo {
+  height: 20px;
+  width: auto;
+  object-fit: contain;
+}
+
+.footer-copyright {
+  color: #f8fafc;
+  font-weight: 400;
+}
+
+/* Right Side: Edition Pill Badge & Link */
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-edition {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: #1f1f1f;
+  border: 1px solid #333333;
+  color: #cbd3df;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.footer-separator {
+  color: #8c8c8c;
+  user-select: none;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.footer-link .external-icon {
+  font-size: 0.8em;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.footer-link:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+}
+
+.footer-link:hover .external-icon {
+  transform: translate(2px, -2px);
+}
+
+/* =========================================
+   Mobile & Print Adjustments
+   ========================================= */
+@media (max-width: 768px) {
+  .app-footer,
+  body:not(.examing):not(.authmode) .app-footer {
+    width: 100%;
+    margin-left: 0;
+    padding: 18px 24px;
+  }
+}
+
+@media (max-width: 540px) {
+  .app-footer {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+}
+
+@media print {
+  .app-footer {
+    display: none !important;
+  }
+}
+
+/* ===== REXVA 2.0 theme: the sign-in look, everywhere ===== */
+@media screen {
+:root{--bg:#141414;--card:#1a1a1a;--line:#333;--ink:#fff;--ink-soft:#d1d5db;--muted:#9e9e9e;--accent:#e8a24a;--accent-dark:#f0b566;--accent-soft:#2e261b;--radius:12px;--shadow:none;color-scheme:dark}
+body,.authwrap,body .app-footer,body:not(.examing):not(.authmode) .app-footer{background:#141414!important;color:var(--ink)}
+.sidebar{background:#101010;border-color:#2a2a2a}
+.sidebar .brand,.sidebar .who{border-color:#2a2a2a}
+.sidebar nav a{transition:background .18s,color .18s,padding-left .18s}
+.sidebar nav a:hover{padding-left:16px}
+.sidebar nav a.on{background:#fff;color:#141414;box-shadow:none}
+.card,.stat,.authcard,.qcard,.palette,.modal .box{background:#1a1a1a;border-color:#2e2e2e;box-shadow:none;transition:border-color .2s,transform .2s}
+.stat:hover{transform:translateY(-3px);border-color:var(--accent)}
+.qitem,.rev,.opts li,.pill{background:#1f1f1f;border-color:#333}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{background-color:#1f1f1f;border:1px solid #333;border-radius:10px;color:#fff;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{border-color:#777!important;box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+.btn{border-radius:10px;transition:transform .12s,background-color .18s,border-color .18s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:#fff;border-color:#fff;color:#141414}
+.btn.primary:hover{background:#eaeaea;color:#141414}
+th{background:#1f1f1f;color:var(--ink-soft)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:#202020}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+body:not(.examing) main{animation:rx-fade .35s ease both}
+.flash{animation:rx-drop .35s ease both}
+.modal .box{animation:rx-drop .25s ease both}
+.authmode .loginhead{animation:rx-drop .5s ease both}
+.authmode .authcard{animation:rx-drop .5s .1s ease both}
+}
+@keyframes rx-fade{from{opacity:0}to{opacity:1}}
+@keyframes rx-drop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

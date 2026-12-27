@@ -514,7 +514,7 @@ function printDoc(html, landscape) {
   let st = document.getElementById("pg");
   if (!st) { st = document.createElement("style"); st.id = "pg"; document.head.appendChild(st); }
   st.textContent = `@page{size:A4 ${landscape ? "landscape" : "portrait"};margin:14mm 12mm 16mm}`;
-  pa.innerHTML = html + `<div class="pf">REXVA V1.4.0 &middot; &copy; 2026 REXVA CBT &middot; Printed ${esc(new Date().toLocaleString())} by ${esc(me.full_name)}</div>`;
+  pa.innerHTML = html + `<div class="pf">REXVA V2.0 &middot; &copy; 2026 REXVA CBT &middot; Printed ${esc(new Date().toLocaleString())} by ${esc(me.full_name)}</div>`;
   Promise.all([...pa.querySelectorAll("img")].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))
     .then(() => setTimeout(() => window.print(), 100));
 }

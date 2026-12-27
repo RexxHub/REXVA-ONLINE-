@@ -1,6 +1,6 @@
 REXVA CBT - Online edition (dark theme + parent portal)
 
-LOOK: style.css, clock.js, fonts/ and brand/ are copied unchanged from the offline app (V1.3.0).
+LOOK: style.css, clock.js, fonts/ and brand/ are copied unchanged from the offline app (V2.0).
       online.css only adds what the online pages need (tabs, print sheets).
 
 SETUP (existing Supabase project)

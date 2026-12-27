@@ -437,3 +437,16 @@ body.authmode main { max-width: none; padding: 0; }
     text-decoration: underline;
   }
 }
+
+/* ===== REXVA 2.0: match the offline edition (specific enough to beat rules above) ===== */
+@media screen {
+html body{--bg:#141414;--card:#1a1a1a;--line:#333;--button:#fff;--button-hover:#eaeaea;background:#141414}
+html body:not(.examing) .topbar,html body:not(.examing) .workspacebar{background:#101010;border-color:#2a2a2a}
+html body:not(.examing) .topbar nav a{transition:background .18s,color .18s,padding-left .18s}
+html body:not(.examing) .topbar nav a.on{background:#fff;color:#141414}
+html body:not(.examing) :is(.card,.stat,.qcard,.rev,.modal .box){background:#1a1a1a;border-color:#2e2e2e}
+html body:not(.examing) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:#1f1f1f;border-color:#333;color:#fff}
+html body:not(.examing) .btn.primary,html body:not(.examing) .btn.primary:hover{background:#fff;border-color:#fff;color:#141414}
+html body .tabs a.on{background:#fff;border-color:#fff;color:#141414}
+html body:not(.examing) th{background:#1f1f1f}
+}
