@@ -78,7 +78,17 @@ function nav() {
   const workspace = !me ? "Online workspace" : me.role === "admin" ? "Admin workspace" : me.role === "teacher" ? "Teacher workspace" : "Parent workspace";
   if (title) title.textContent = workspace;
   if (!me) { n.innerHTML = ""; w.innerHTML = ""; return; }
-  const h = location.hash.slice(1) || "/", a = (href, txt, on) => `<a href="#${href}" class="${on ? "on" : ""}">${txt}</a>`;
+  const h = location.hash.slice(1) || "/";
+  const icons = {
+    "/": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+    "/exams": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3"/></svg>',
+    "/subjects": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5V22M8 7h8M8 11h8"/></svg>',
+    "/parents": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20h-3"/></svg>',
+    "/upload": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+    "/teachers": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5zM6 11v5c3.5 3 8.5 3 12 0v-5M22 9v6"/></svg>',
+    "/teacher-subjects": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 4 4L20 4"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10"/></svg>'
+  };
+  const a = (href, txt, on) => `<a href="#${href}" class="${on ? "on" : ""}"><span class="nav-icon" aria-hidden="true">${icons[href] || icons["/"]}</span><span>${txt}</span></a>`;
   let links = "";
   if (me.role === "parent") links = a("/", "My children", h === "/" || h.startsWith("/review"));
   else {

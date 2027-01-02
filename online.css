@@ -67,6 +67,11 @@ body.authmode main { max-width: none; padding: 0; }
     display: block; padding: 12px 12px; border: 0; border-left: 3px solid transparent; border-radius: 10px;
     color: #cbd3df; font-size: .9rem; font-weight: 500; white-space: normal;
   }
+  body:not(.examing) .topbar nav a { display: flex; align-items: center; gap: 12px; }
+  body:not(.examing) .topbar nav .nav-icon {
+    display: inline-flex; flex: 0 0 20px; align-items: center; justify-content: center;
+  }
+  body:not(.examing) .topbar nav .nav-icon svg { display: block; width: 18px; height: 18px; }
   body:not(.examing) .topbar nav a:hover,
   body:not(.examing) .topbar nav a.on { background: #26232e; color: var(--accent); text-decoration: none; }
   body:not(.examing) .topbar nav a.on { border-left-color: var(--accent); }
